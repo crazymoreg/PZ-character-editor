@@ -1,0 +1,2209 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Правка персонажей Project Zomboid</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #dde3dc;
+  --tag: #f7f8f4;
+  --sunk: #eceee8;
+  --ink: #15201d;
+  --ink-2: #34423d;
+  --muted: #56635e;
+  --rule: #b9c3bb;
+  --rule-2: #d2d9d3;
+  --green: #23744a;
+  --green-ink: #ffffff;
+  --yellow: #e2a50b;
+  --yellow-ink: #1a1500;
+  --red: #c4302b;
+  --red-ink: #ffffff;
+  --black: #1b1f1e;
+  --black-ink: #ffffff;
+  --focus: #0b57d0;
+  --warn-bg: #fff3cf;
+  --warn-ink: #4d3800;
+  --bad-bg: #fbe7e5;
+  --bad-ink: #6b1410;
+  --ok-bg: #e0f1e7;
+  --ok-ink: #11402a;
+  --shadow: 0 1px 0 rgba(0, 0, 0, .05), 0 14px 30px -18px rgba(21, 32, 29, .45);
+  --font: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0e1412;
+    --tag: #19211f;
+    --sunk: #131a18;
+    --ink: #e5ece8;
+    --ink-2: #c3cfc9;
+    --muted: #93a29b;
+    --rule: #34423d;
+    --rule-2: #26312d;
+    --green: #4cc38a;
+    --green-ink: #06210f;
+    --yellow: #f2bb2e;
+    --yellow-ink: #1a1500;
+    --red: #ff6f61;
+    --red-ink: #2a0603;
+    --black: #2a3330;
+    --black-ink: #ffffff;
+    --focus: #8ab4ff;
+    --warn-bg: #3a2f10;
+    --warn-ink: #ffe3a1;
+    --bad-bg: #3d1a17;
+    --bad-ink: #ffc9c3;
+    --ok-bg: #153325;
+    --ok-ink: #bfeed4;
+    --shadow: 0 1px 0 rgba(255, 255, 255, .04), 0 14px 30px -18px rgba(0, 0, 0, .8);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e1412;
+  --tag: #19211f;
+  --sunk: #131a18;
+  --ink: #e5ece8;
+  --ink-2: #c3cfc9;
+  --muted: #93a29b;
+  --rule: #34423d;
+  --rule-2: #26312d;
+  --green: #4cc38a;
+  --green-ink: #06210f;
+  --yellow: #f2bb2e;
+  --yellow-ink: #1a1500;
+  --red: #ff6f61;
+  --red-ink: #2a0603;
+  --black: #2a3330;
+  --black-ink: #ffffff;
+  --focus: #8ab4ff;
+  --warn-bg: #3a2f10;
+  --warn-ink: #ffe3a1;
+  --bad-bg: #3d1a17;
+  --bad-ink: #ffc9c3;
+  --ok-bg: #153325;
+  --ok-ink: #bfeed4;
+  --shadow: 0 1px 0 rgba(255, 255, 255, .04), 0 14px 30px -18px rgba(0, 0, 0, .8);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: -60px; background: var(--ink); color: var(--tag); padding: 8px 12px; border-radius: 6px; z-index: 10; }
+.skip:focus { top: 8px; }
+
+/* ---- header ---- */
+.top {
+  max-width: 1180px; margin: 0 auto; padding: 16px 16px 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+.brand svg { flex: none; }
+.tools { display: flex; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--tag); }
+.seg button { border: 0; background: transparent; padding: 6px 12px; min-height: 36px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--tag); }
+.iconbtn { width: 38px; height: 38px; border: 1px solid var(--rule); background: var(--tag); border-radius: 8px; display: grid; place-items: center; }
+
+/* ---- layout ---- */
+.layout {
+  max-width: 1180px; margin: 0 auto; padding: 8px 16px 40px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start;
+}
+@media (min-width: 960px) {
+  .layout { grid-template-columns: 360px minmax(0, 1fr); gap: 28px; }
+  .tagcol { position: sticky; top: 12px; }
+}
+.work { display: grid; gap: 16px; min-width: 0; }
+
+/* ---- the tag ---- */
+.tag {
+  --tc: var(--rule); --tci: var(--ink);
+  position: relative; background: var(--tag); border: 1px solid var(--rule);
+  border-radius: 18px 18px 10px 10px; box-shadow: var(--shadow); overflow: hidden;
+}
+.tag[data-state="green"] { --tc: var(--green); --tci: var(--green-ink); }
+.tag[data-state="yellow"] { --tc: var(--yellow); --tci: var(--yellow-ink); }
+.tag[data-state="red"] { --tc: var(--red); --tci: var(--red-ink); }
+.tag[data-state="dead"] { --tc: var(--black); --tci: var(--black-ink); }
+.tag.drag { outline: 3px dashed var(--focus); outline-offset: 3px; }
+.tag-hole {
+  position: absolute; left: 50%; top: 11px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
+  background: var(--paper); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .35); z-index: 1;
+}
+.tag-band { background: var(--tc); color: var(--tci); padding: 38px 20px 12px; }
+.tag-band .state { font-weight: 700; font-size: 1.3rem; line-height: 1.2; }
+.tag-body { padding: 14px 20px 6px; display: grid; gap: 12px; }
+.tag-name { font-size: 1.6rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.tag-sub { color: var(--muted); font-size: .9rem; }
+.fig { width: 100%; max-width: 230px; margin: 0 auto; display: block; }
+.fig .reg { stroke: var(--ink-2); stroke-width: 1.4; cursor: pointer; transition: fill .25s; }
+.fig .reg:hover { stroke-width: 2.6; }
+.fig .reg.sel { stroke: var(--ink); stroke-width: 3.4; }
+.fig .reg:focus-visible { outline: none; stroke: var(--focus); stroke-width: 3.6; }
+.fig .mark { pointer-events: none; }
+.vitals { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: .95rem; border-top: 1px solid var(--rule-2); padding-top: 10px; }
+.vitals dt { color: var(--muted); }
+.vitals dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.vitals dd.bad { color: var(--red); }
+.cats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 8px; border-top: 2px dashed var(--rule); }
+.cats li {
+  position: relative; padding: 8px 4px 10px; text-align: center; font-size: .78rem; line-height: 1.2; color: var(--muted);
+  border-left: 2px dashed var(--rule); display: grid; gap: 6px; justify-items: center; align-content: start;
+}
+.cats li:first-child { border-left: 0; }
+.cats li i { display: block; width: 100%; height: 6px; border-radius: 3px; opacity: .3; }
+.cats li[data-c="green"] i { background: var(--green); }
+.cats li[data-c="yellow"] i { background: var(--yellow); }
+.cats li[data-c="red"] i { background: var(--red); }
+.cats li[data-c="dead"] i { background: var(--black); border: 1px solid var(--ink); }
+.cats li.on { color: var(--ink); font-weight: 700; background: var(--sunk); }
+.cats li.on i { opacity: 1; }
+
+.blank { padding: 38px 20px 20px; display: grid; gap: 14px; text-align: center; justify-items: center; }
+.blank .state { font-weight: 700; font-size: 1.3rem; line-height: 1.25; }
+.blank p { color: var(--muted); font-size: .95rem; }
+.blank .fig { opacity: .5; }
+
+@media (max-width: 959px) {
+  .tag-body { grid-template-columns: minmax(110px, 170px) 1fr; column-gap: 18px; align-items: center; }
+  .tag-body .tag-name, .tag-body .tag-sub { grid-column: 1 / -1; }
+  .tag-body .fig { max-width: 170px; margin: 0; }
+  .tag-body .vitals { grid-template-columns: 1fr; gap: 0; border-top: 0; padding-top: 0; }
+  .tag-body .vitals dt { font-size: .8rem; }
+  .tag-body .vitals dd { text-align: left; margin-bottom: 8px; font-size: 1.05rem; }
+  .blank .fig { max-width: 150px; }
+}
+
+/* ---- buttons ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 16px;
+  border: 1.5px solid var(--ink); border-radius: 9px; background: transparent; color: var(--ink); font-weight: 600; text-align: center;
+}
+.btn:hover { background: var(--sunk); }
+.btn.primary { background: var(--green); border-color: var(--green); color: var(--green-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.solid { background: var(--ink); color: var(--tag); }
+.btn.small { min-height: 34px; padding: 4px 10px; font-size: .88rem; font-weight: 500; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* ---- cards ---- */
+.card { background: var(--tag); border: 1px solid var(--rule); border-radius: 14px; padding: 18px 20px; display: grid; gap: 14px; min-width: 0; }
+.card h2 { font-size: 1.15rem; line-height: 1.25; }
+.card h3 { font-size: 1rem; }
+.muted { color: var(--muted); }
+.small { font-size: .88rem; }
+.steps { counter-reset: s; display: grid; gap: 12px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; }
+.steps li::before {
+  content: counter(s); width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font-weight: 700;
+}
+code, .mono { font-family: var(--mono); font-size: .88em; overflow-wrap: anywhere; }
+code { background: var(--sunk); border: 1px solid var(--rule-2); border-radius: 5px; padding: 1px 5px; }
+.note { border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; font-size: .94rem; }
+.note.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.note.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.note.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.note strong { font-weight: 700; }
+details summary { cursor: pointer; font-weight: 600; }
+details pre { margin: 8px 0 0; padding: 10px; background: var(--sunk); border-radius: 8px; overflow: auto; font-family: var(--mono); font-size: .8rem; white-space: pre-wrap; }
+
+/* ---- file bar ---- */
+.filebar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.filebar .meta { display: grid; gap: 2px; min-width: 0; }
+.filebar .fname { font-weight: 700; overflow-wrap: anywhere; }
+.filebar .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.pick { display: grid; gap: 4px; min-width: 220px; }
+.pick label { font-size: .88rem; color: var(--muted); }
+select, input[type="number"] {
+  min-height: 40px; padding: 6px 10px; border: 1.5px solid var(--rule); border-radius: 8px; background: var(--tag); color: var(--ink);
+}
+select:hover, input[type="number"]:hover { border-color: var(--ink-2); }
+
+/* ---- actions ---- */
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions .btn.primary { flex: 1 1 100%; min-height: 48px; font-size: 1.05rem; }
+.actions .btn:not(.primary) { flex: 1 1 auto; }
+
+/* ---- tabs ---- */
+.tablist { display: flex; gap: 4px; border-bottom: 2px solid var(--rule); overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+.tablist button {
+  border: 0; background: transparent; padding: 10px 14px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; min-height: 44px;
+}
+.tablist button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tablist .count { display: inline-block; min-width: 1.5em; padding: 0 6px; margin-left: 6px; border-radius: 99px; background: var(--ink); color: var(--tag); font-size: .78rem; line-height: 1.5; }
+.panel { display: grid; gap: 12px; }
+
+/* ---- body parts ---- */
+.part { display: grid; grid-template-columns: minmax(130px, 1.1fr) minmax(190px, 2fr) auto; gap: 6px 14px; align-items: center; padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--tag); }
+.part.sel { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.part .pname { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0; text-align: left; font-weight: 600; }
+.part .pname i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--ink-2); flex: none; }
+.hc { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hc input[type="range"] { flex: 1 1 auto; min-width: 80px; accent-color: var(--ink); }
+.hc input[type="number"] { width: 78px; flex: none; }
+.chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips:empty { display: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 99px; border: 1.5px solid var(--red); background: transparent; color: var(--ink); font-size: .84rem; min-height: 30px; }
+button.chip:hover { background: var(--bad-bg); }
+.chip.pass { border-color: var(--rule); color: var(--muted); }
+.chip svg { flex: none; }
+@media (max-width: 640px) {
+  .part { grid-template-columns: 1fr auto; }
+  .part .hc { grid-column: 1 / -1; order: 3; }
+}
+
+/* ---- stats ---- */
+.sgroup { display: grid; gap: 8px; }
+.sgroup h3 { padding-top: 6px; }
+.stat { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(190px, 2fr); gap: 4px 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--rule-2); }
+.stat .lbl { display: grid; }
+.stat .lbl small { color: var(--muted); font-size: .8rem; }
+.stat .ro { font-variant-numeric: tabular-nums; font-weight: 600; }
+@media (max-width: 640px) { .stat { grid-template-columns: 1fr; } }
+
+/* ---- skills ---- */
+.skills { width: 100%; border-collapse: collapse; }
+.skills th, .skills td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--rule-2); vertical-align: middle; }
+.skills thead th { font-size: .88rem; color: var(--muted); font-weight: 600; }
+.skills td.nm small { display: block; color: var(--muted); font-size: .78rem; }
+.skills input[type="number"] { width: 110px; }
+.skills select { min-width: 72px; }
+.traits { display: flex; flex-wrap: wrap; gap: 6px; }
+.traits li { padding: 3px 10px; border: 1.5px solid var(--rule); border-radius: 99px; font-size: .88rem; }
+
+/* ---- changes ---- */
+.chg { display: grid; gap: 6px; }
+.chg li { display: grid; grid-template-columns: minmax(120px, 1fr) auto; gap: 4px 14px; padding: 8px 0; border-bottom: 1px solid var(--rule-2); }
+.chg .vals { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.chg .vals s { color: var(--muted); font-weight: 400; }
+.empty { color: var(--muted); padding: 16px 0; }
+
+/* ---- download bar ---- */
+.dlbar {
+  position: sticky; bottom: 10px; z-index: 3; display: flex; gap: 10px 14px; align-items: center; justify-content: space-between;
+  padding: 10px 12px 10px 18px; background: var(--tag); border: 1.5px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow);
+}
+.dlbar .count { font-weight: 600; }
+.dlbar .btn { flex: none; }
+.checks { display: grid; gap: 6px; }
+.checks li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+.checks svg { margin-top: 3px; }
+
+footer { max-width: 1180px; margin: 0 auto; padding: 0 16px 36px; color: var(--muted); font-size: .88rem; display: grid; gap: 6px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 480px) {
+  .top, .layout { padding-left: 12px; padding-right: 12px; }
+  .card { padding: 14px; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">К содержимому</a>
+<header class="top">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <path d="M7 3h16a2.5 2.5 0 0 1 2.5 2.5v19A2.5 2.5 0 0 1 23 27H7a2.5 2.5 0 0 1-2.5-2.5v-19A2.5 2.5 0 0 1 7 3z" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="15" cy="8.5" r="2.2" fill="currentColor"/>
+      <rect x="8" y="20" width="3.2" height="4" rx=".8" fill="#23744a"/>
+      <rect x="12" y="20" width="3.2" height="4" rx=".8" fill="#e2a50b"/>
+      <rect x="16" y="20" width="3.2" height="4" rx=".8" fill="#c4302b"/>
+      <rect x="20" y="20" width="3.2" height="4" rx=".8" fill="currentColor"/>
+    </svg>
+    <span id="brandTitle">Правка персонажей Project Zomboid</span>
+  </div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Язык / Language">
+      <button type="button" id="langRU" aria-pressed="true">RU</button>
+      <button type="button" id="langEN" aria-pressed="false">EN</button>
+    </div>
+    <button type="button" class="iconbtn" id="themeBtn" aria-label="Сменить тему">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main" class="layout">
+  <aside class="tagcol"><div id="tag" class="tag" data-state="blank"></div></aside>
+  <div id="work" class="work"></div>
+</main>
+<footer><p id="foot1"></p><p id="foot2"></p><p id="foot3"></p></footer>
+<noscript><p style="max-width:640px;margin:24px auto;padding:0 16px;font-family:sans-serif">Для работы редактора нужен включённый JavaScript. / The editor needs JavaScript to be enabled.</p></noscript>
+<div id="live" class="sr" aria-live="polite"></div>
+<input type="file" id="file" hidden>
+<script>
+/* =====================================================================
+ * Core: SQLite reader / in-place patcher and Project Zomboid player blob.
+ * No DOM access here, so it can be tested in Node.
+ * Rules: every edit keeps the file length and every other byte untouched.
+ * ===================================================================== */
+'use strict';
+
+class PZError extends Error {
+  constructor(code, params) {
+    super(code);
+    this.name = 'PZError';
+    this.code = code;
+    this.params = params || {};
+  }
+}
+const fail = (code, params) => new PZError(code, params);
+
+/* ---------------------------------------------------------------------
+ * SQLite
+ * ------------------------------------------------------------------- */
+const Sqlite = (() => {
+  const u16 = (b, o) => (b[o] << 8) | b[o + 1];
+  const u32 = (b, o) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+  const i32 = (b, o) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) | 0;
+
+  function varint(b, o) {
+    let v = 0;
+    for (let i = 0; i < 8; i++) {
+      const c = b[o + i];
+      if (c === undefined) throw fail('corrupt', { where: 'varint' });
+      v = v * 128 + (c & 0x7f);
+      if (c < 0x80) return [v, i + 1];
+    }
+    const c = b[o + 8];
+    if (c === undefined) throw fail('corrupt', { where: 'varint' });
+    return [v * 256 + c, 9];
+  }
+
+  const FIXED = [0, 1, 2, 3, 4, 6, 8, 8, 0, 0];
+  function serialLen(t) {
+    if (t <= 9) return FIXED[t];
+    if (t < 12) throw fail('corrupt', { where: 'serial-type' });
+    return (t - 12 - (t & 1)) / 2;
+  }
+
+  function decodeText(b, enc) {
+    if (enc === 1) return new TextDecoder('utf-8').decode(b);
+    let s = '';
+    for (let i = 0; i + 1 < b.length; i += 2) {
+      const cu = enc === 2 ? (b[i] | (b[i + 1] << 8)) : ((b[i] << 8) | b[i + 1]);
+      s += String.fromCharCode(cu);
+    }
+    return s;
+  }
+
+  /** Record header: list of columns with serial type `t`, header byte position `h`,
+   *  value position `p` and value length `len` (all relative to the payload). */
+  function decodeRecord(pl) {
+    const [hs, n0] = varint(pl, 0);
+    if (hs < n0 || hs > pl.length) throw fail('corrupt', { where: 'record-header' });
+    const cols = [];
+    let o = n0, p = hs;
+    while (o < hs) {
+      const [t, n] = varint(pl, o);
+      const len = serialLen(t);
+      cols.push({ t, h: o, hn: n, p, len });
+      o += n;
+      p += len;
+    }
+    if (o !== hs || p > pl.length) throw fail('corrupt', { where: 'record-body' });
+    return cols;
+  }
+
+  function colValue(pl, c, enc) {
+    const { t, p, len } = c;
+    switch (t) {
+      case 0: return null;
+      case 1: return (pl[p] << 24) >> 24;
+      case 2: return ((pl[p] << 8) | pl[p + 1]) << 16 >> 16;
+      case 3: return ((pl[p] << 16) | (pl[p + 1] << 8) | pl[p + 2]) << 8 >> 8;
+      case 4: return i32(pl, p);
+      case 5: return ((((pl[p] << 8) | pl[p + 1]) << 16) >> 16) * 4294967296 + u32(pl, p + 2);
+      case 6: return i32(pl, p) * 4294967296 + u32(pl, p + 4);
+      case 7: return new DataView(pl.buffer, pl.byteOffset + p, 8).getFloat64(0, false);
+      case 8: return 0;
+      case 9: return 1;
+      default:
+        return (t & 1) ? decodeText(pl.subarray(p, p + len), enc) : pl.subarray(p, p + len);
+    }
+  }
+
+  /** Column names of a CREATE TABLE statement, plus whether a column is the rowid alias. */
+  function parseColumns(sql) {
+    if (!sql) return null;
+    const open = sql.indexOf('(');
+    if (open < 0) return null;
+    const parts = [];
+    let depth = 0, cur = '', q = null, closed = false;
+    for (let i = open + 1; i < sql.length; i++) {
+      const ch = sql[i];
+      if (q) { cur += ch; if (ch === q) q = null; continue; }
+      if (ch === '"' || ch === "'" || ch === '`') { q = ch; cur += ch; continue; }
+      if (ch === '[') { q = ']'; cur += ch; continue; }
+      if (ch === '(') { depth++; cur += ch; continue; }
+      if (ch === ')') {
+        if (depth === 0) { parts.push(cur); cur = ''; closed = true; break; }
+        depth--; cur += ch; continue;
+      }
+      if (ch === ',' && depth === 0) { parts.push(cur); cur = ''; continue; }
+      cur += ch;
+    }
+    if (!closed && cur.trim()) parts.push(cur);
+    const cols = [];
+    for (const part of parts) {
+      const s = part.trim();
+      const m = /^(?:"((?:[^"]|"")+)"|`([^`]+)`|\[([^\]]+)\]|'([^']+)'|([^\s(),]+))/.exec(s);
+      if (!m) continue;
+      const name = m[1] !== undefined ? m[1].replace(/""/g, '"') : (m[2] ?? m[3] ?? m[4] ?? m[5]);
+      if (m[5] !== undefined && /^(constraint|primary|unique|check|foreign)$/i.test(name)) continue;
+      const rest = s.slice(m[0].length);
+      const alias = /\binteger\b/i.test(rest) && /\bprimary\s+key\b/i.test(rest) && !/\bprimary\s+key\s+desc\b/i.test(rest);
+      cols.push({ name, alias });
+    }
+    return cols;
+  }
+
+  function writePayload(out, segs, pos, bytes) {
+    let i = 0;
+    while (i < bytes.length) {
+      const p = pos + i;
+      const s = segs.find((x) => p >= x.p && p < x.p + x.n);
+      if (!s) throw fail('corrupt', { where: 'payload-map' });
+      const k = Math.min(bytes.length - i, s.p + s.n - p);
+      out.set(bytes.subarray(i, i + k), s.f + (p - s.p));
+      i += k;
+    }
+  }
+
+  class Db {
+    constructor(bytes) {
+      if (!(bytes instanceof Uint8Array)) throw fail('notSqlite');
+      const magic = 'SQLite format 3';
+      if (bytes.length < 100) throw fail('notSqlite');
+      for (let i = 0; i < magic.length; i++) if (bytes[i] !== magic.charCodeAt(i)) throw fail('notSqlite');
+      if (bytes[15] !== 0) throw fail('notSqlite');
+      const ps = u16(bytes, 16);
+      this.pageSize = ps === 1 ? 65536 : ps;
+      if (this.pageSize < 512 || (this.pageSize & (this.pageSize - 1)) !== 0) throw fail('badHeader', { what: 'pageSize', value: this.pageSize });
+      this.reserved = bytes[20];
+      this.usable = this.pageSize - this.reserved;
+      if (this.usable < 480) throw fail('badHeader', { what: 'reserved', value: this.reserved });
+      if (bytes[21] !== 64 || bytes[22] !== 32 || bytes[23] !== 32) throw fail('badHeader', { what: 'payloadFractions' });
+      this.enc = u32(bytes, 56) || 1;
+      if (this.enc < 1 || this.enc > 3) throw fail('badHeader', { what: 'encoding', value: this.enc });
+      this.nPages = Math.floor(bytes.length / this.pageSize);
+      if (this.nPages < 1) throw fail('badHeader', { what: 'size' });
+      this.wal = bytes[18] === 2 || bytes[19] === 2;
+      this.truncated = bytes.length % this.pageSize !== 0;
+      this.buf = bytes;
+      this.schema = this._readSchema();
+      this.tables = this.schema
+        .filter((e) => e.type === 'table')
+        .map((e) => ({ ...e, cols: parseColumns(e.sql), withoutRowid: /\)\s*without\s+rowid/i.test(e.sql || '') }));
+    }
+
+    get encName() { return ['', 'UTF-8', 'UTF-16LE', 'UTF-16BE'][this.enc]; }
+
+    pageBase(n) {
+      if (!Number.isInteger(n) || n < 1 || n > this.nPages) throw fail('corrupt', { where: 'page-number', page: n });
+      return (n - 1) * this.pageSize;
+    }
+    hdrOff(n) { return this.pageBase(n) + (n === 1 ? 100 : 0); }
+
+    /** Absolute file offsets of every cell of a table b-tree, in rowid order. */
+    * leafCells(root) {
+      const b = this.buf, seen = new Set();
+      const self = this;
+      function* go(n, depth) {
+        if (depth > 24 || seen.has(n)) throw fail('corrupt', { where: 'btree-loop' });
+        seen.add(n);
+        const base = self.pageBase(n), h = self.hdrOff(n), type = b[h], nc = u16(b, h + 3);
+        if (type === 0x0d) {
+          for (let i = 0; i < nc; i++) {
+            const cp = u16(b, h + 8 + 2 * i);
+            if (cp < h - base + 8 || cp >= self.pageSize) throw fail('corrupt', { where: 'cell-pointer' });
+            yield base + cp;
+          }
+        } else if (type === 0x05) {
+          for (let i = 0; i < nc; i++) {
+            const cp = u16(b, h + 12 + 2 * i);
+            if (cp < h - base + 12 || cp >= self.pageSize - 3) throw fail('corrupt', { where: 'cell-pointer' });
+            yield* go(u32(b, base + cp), depth + 1);
+          }
+          yield* go(u32(b, h + 8), depth + 1);
+        } else {
+          throw fail('corrupt', { where: 'page-type', type });
+        }
+      }
+      yield* go(root, 0);
+    }
+
+    /** Table leaf cell at absolute offset: rowid and the payload with its map back to the file. */
+    cell(co) {
+      const b = this.buf;
+      const [P, n1] = varint(b, co);
+      const [rowid, n2] = varint(b, co + n1);
+      const ps = co + n1 + n2;
+      if (P > b.length) throw fail('corrupt', { where: 'payload-size' });
+      const U = this.usable, X = U - 35;
+      let local = P, ovfl = 0;
+      if (P > X) {
+        const M = Math.floor(((U - 12) * 32) / 255) - 23;
+        const K = M + ((P - M) % (U - 4));
+        local = K <= X ? K : M;
+        if (ps + local + 4 > b.length) throw fail('corrupt', { where: 'cell-overflow-ptr' });
+        ovfl = u32(b, ps + local);
+      }
+      if (ps + local > b.length) throw fail('corrupt', { where: 'cell-payload' });
+      const segs = [{ p: 0, f: ps, n: local }];
+      let pos = local, left = P - local, guard = 0;
+      while (left > 0) {
+        if (!ovfl || guard++ > this.nPages) throw fail('corrupt', { where: 'overflow-chain' });
+        const base = this.pageBase(ovfl);
+        const next = u32(b, base);
+        const n = Math.min(left, U - 4);
+        segs.push({ p: pos, f: base + 4, n });
+        pos += n; left -= n; ovfl = next;
+      }
+      const payload = new Uint8Array(P);
+      for (const s of segs) payload.set(b.subarray(s.f, s.f + s.n), s.p);
+      return { rowid, P, segs, payload };
+    }
+
+    _readSchema() {
+      const out = [];
+      for (const co of this.leafCells(1)) {
+        const cell = this.cell(co);
+        const cols = decodeRecord(cell.payload);
+        const val = (i) => (cols[i] ? colValue(cell.payload, cols[i], this.enc) : null);
+        out.push({ type: val(0), name: val(1), tbl: val(2), root: val(3), sql: val(4) });
+      }
+      return out;
+    }
+
+    /** Rows of localPlayers / networkPlayers that carry a BLOB in `data`. */
+    players() {
+      const out = [];
+      for (const t of this.tables) {
+        const ln = String(t.name).toLowerCase();
+        if (ln !== 'localplayers' && ln !== 'networkplayers') continue;
+        if (!t.cols || t.withoutRowid || !t.root) continue;
+        const names = t.cols.map((c) => c.name.toLowerCase());
+        const iData = names.indexOf('data');
+        if (iData < 0) continue;
+        const iDead = names.indexOf('isdead');
+        for (const idx of this.schema) {
+          if (idx.type !== 'index' || String(idx.tbl).toLowerCase() !== ln || !idx.sql) continue;
+          const m = /\(([^)]*)\)/.exec(idx.sql);
+          const cl = m ? m[1].split(',').map((s) => s.trim().replace(/^["'`\[]|["'`\]]$/g, '').toLowerCase()) : [];
+          if (cl.includes('data') || cl.includes('isdead')) throw fail('indexed', { index: idx.name });
+        }
+        for (const co of this.leafCells(t.root)) {
+          const cell = this.cell(co);
+          const pl = cell.payload;
+          const rec = decodeRecord(pl);
+          const dc = rec[iData];
+          if (!dc || dc.t < 12 || (dc.t & 1) || dc.len === 0) continue;
+          const v = {};
+          t.cols.forEach((c, i) => {
+            const key = c.name.toLowerCase();
+            if (c.alias && (!rec[i] || rec[i].t === 0)) v[key] = cell.rowid;
+            else if (rec[i] && i !== iData) v[key] = colValue(pl, rec[i], this.enc);
+            else v[key] = null;
+          });
+          out.push({
+            key: `${t.name}:${cell.rowid}`,
+            table: t.name,
+            rowid: cell.rowid,
+            v,
+            cell: { segs: cell.segs, P: cell.P },
+            data: { p: dc.p, len: dc.len },
+            dead: iDead >= 0 && rec[iDead] ? { ...rec[iDead] } : null,
+            blob: pl.slice(dc.p, dc.p + dc.len),
+          });
+        }
+      }
+      return out;
+    }
+
+    /** Returns a patched copy. changes = [{ row, blob?: Uint8Array (same length), isDead?: 0|1 }]. */
+    patch(changes) {
+      const out = this.buf.slice();
+      for (const c of changes) {
+        const row = c.row;
+        if (c.blob) {
+          if (c.blob.length !== row.data.len) throw fail('lenMismatch');
+          writePayload(out, row.cell.segs, row.data.p, c.blob);
+        }
+        if (c.isDead !== undefined && c.isDead !== null) this._setBool(out, row, c.isDead ? 1 : 0);
+      }
+      return out;
+    }
+
+    _setBool(out, row, val) {
+      const d = row.dead;
+      if (!d) {
+        if (val === 0) return; // no such column: nothing to clear
+        throw fail('cannotSetDead');
+      }
+      const segs = row.cell.segs;
+      const t = d.t;
+      if (t === 8 || t === 9) {
+        if (d.hn !== 1) throw fail('corrupt', { where: 'serial-type-width' });
+        writePayload(out, segs, d.h, Uint8Array.of(val ? 9 : 8));
+      } else if (t >= 1 && t <= 6) {
+        const bytes = new Uint8Array(d.len);
+        bytes[d.len - 1] = val;
+        writePayload(out, segs, d.p, bytes);
+      } else if (t === 7) {
+        const bytes = new Uint8Array(8);
+        new DataView(bytes.buffer).setFloat64(0, val, false);
+        writePayload(out, segs, d.p, bytes);
+      } else if (t === 0) {
+        if (val === 0) return; // NULL already reads as "alive"
+        throw fail('cannotSetDead');
+      } else {
+        throw fail('cannotSetDead');
+      }
+    }
+  }
+
+  return { Db, varint, decodeRecord, colValue, parseColumns, serialLen, writePayload };
+})();
+
+/* ---------------------------------------------------------------------
+ * Project Zomboid player blob (Build 42, big-endian, Java ByteBuffer)
+ * ------------------------------------------------------------------- */
+const PZ = (() => {
+  // Order = serialisation order of the 24 stat floats. lo/hi are wide sanity bounds
+  // used for layout detection; min/max/scale are what the editor offers.
+  // scale 100 → shown as percent (0..1 stored), 1 → shown as is (0..100 stored)
+  const STATS = [
+    { k: 'Anger',              lo: -1, hi: 1e3, min: 0, max: 1,   scale: 100, edit: false },
+    { k: 'Boredom',            lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: true,  def: 0 },
+    { k: 'Discomfort',         lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: false },
+    { k: 'Endurance',          lo: -1, hi: 2,   min: 0, max: 1,   scale: 100, edit: true,  def: 1 },
+    { k: 'Fatigue',            lo: -1, hi: 2,   min: 0, max: 1,   scale: 100, edit: true,  def: 0 },
+    { k: 'Fitness',            lo: -2, hi: 2,   min: -1, max: 1,  scale: 100, edit: false },
+    { k: 'FoodSickness',       lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: true,  def: 0 },
+    { k: 'Hunger',             lo: -1, hi: 2,   min: 0, max: 1,   scale: 100, edit: true,  def: 0 },
+    { k: 'Idleness',           lo: -1, hi: 1e3, min: 0, max: 1,   scale: 100, edit: false },
+    { k: 'Intoxication',       lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: true,  def: 0 },
+    { k: 'Morale',             lo: -1, hi: 2,   min: 0, max: 1,   scale: 100, edit: true,  def: 1 },
+    { k: 'NicotineWithdrawal', lo: -1, hi: 1e3, min: 0, max: 1,   scale: 100, edit: true,  def: 0 },
+    { k: 'Pain',               lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: true,  def: 0 },
+    { k: 'Panic',              lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: true,  def: 0 },
+    { k: 'Poison',             lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: true,  def: 0 },
+    { k: 'Sanity',             lo: -1, hi: 2,   min: 0, max: 1,   scale: 100, edit: true,  def: 1 },
+    { k: 'Sickness',           lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: true,  def: 0 },
+    { k: 'Stress',             lo: -1, hi: 2,   min: 0, max: 1,   scale: 100, edit: true,  def: 0 },
+    { k: 'Temperature',        lo: 5,  hi: 70,  min: 20, max: 45, scale: 1,   edit: false },
+    { k: 'Thirst',             lo: -1, hi: 2,   min: 0, max: 1,   scale: 100, edit: true,  def: 0 },
+    { k: 'Unhappiness',        lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: true,  def: 0 },
+    { k: 'Wetness',            lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: false },
+    { k: 'ZombieFever',        lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: true,  def: 0 },
+    { k: 'ZombieInfection',    lo: -1, hi: 1e3, min: 0, max: 100, scale: 1,   edit: true,  def: 0 },
+  ];
+  const PARTS = [
+    'Hand_L', 'Hand_R', 'ForeArm_L', 'ForeArm_R', 'UpperArm_L', 'UpperArm_R', 'Torso_Upper',
+    'Torso_Lower', 'Head', 'Neck', 'Groin', 'UpperLeg_L', 'UpperLeg_R', 'LowerLeg_L', 'LowerLeg_R',
+    'Foot_L', 'Foot_R',
+  ];
+  // Non-gating wound flags that may be cleared, and the timers that belong to them.
+  const WOUND_FLAGS = {
+    cut: ['cutTime', 'cutTime2'], bitten: ['biteTime'], scratched: ['scratchTime'],
+    bleeding: ['bleedingTime'], deepWounded: ['deepWoundTime'], fakeInfected: [], infected: [],
+    haveGlass: [], haveBullet: [],
+  };
+  const TIMERS_ZERO = ['woundInfectionLevel', 'cutTime', 'biteTime', 'scratchTime', 'bleedingTime',
+    'additionalPain', 'deepWoundTime', 'fractureTime', 'burnTime', 'cutTime2'];
+
+  const BAD = new Error('layout'); // shared, so detection scans do not build stack traces
+
+  class R {
+    constructor(b, o) { this.b = b; this.o = o; this.dv = new DataView(b.buffer, b.byteOffset, b.byteLength); }
+    bool() {
+      const o = this.o, v = this.b[o];
+      if (v === undefined || v > 1) throw BAD;
+      this.o = o + 1;
+      return { o, v, t: 'b' };
+    }
+    f32() {
+      const o = this.o;
+      if (o + 4 > this.b.length) throw BAD;
+      const v = this.dv.getFloat32(o, false);
+      if (!Number.isFinite(v)) throw BAD;
+      this.o = o + 4;
+      return { o, v, t: 'f' };
+    }
+    i32() {
+      const o = this.o;
+      if (o + 4 > this.b.length) throw BAD;
+      this.o = o + 4;
+      return { o, v: this.dv.getInt32(o, false), t: 'i' };
+    }
+    str(max, re) {
+      const o = this.o;
+      if (o + 2 > this.b.length) throw BAD;
+      const n = this.dv.getInt16(o, false);
+      if (n < 0 || n > max || o + 2 + n > this.b.length) throw BAD;
+      for (let i = 0; i < n; i++) { const c = this.b[o + 2 + i]; if (c < 0x20 || c === 0x7f) throw BAD; }
+      const v = new TextDecoder('utf-8').decode(this.b.subarray(o + 2, o + 2 + n));
+      if (re && !re.test(v)) throw BAD;
+      this.o = o + 2 + n;
+      return { o, v, t: 's' };
+    }
+  }
+
+  function parsePart(r) {
+    const f = {};
+    for (const n of ['cut', 'bitten', 'scratched', 'bandaged', 'bleeding', 'deepWounded', 'fakeInfected', 'infected']) f[n] = r.bool();
+    f.health = r.f32();
+    if (f.health.v < -1 || f.health.v > 101) throw BAD;
+    if (f.bandaged.v) f.bandageLife = r.f32();
+    f.infectedWound = r.bool();
+    if (f.infectedWound.v) f.woundInfectionLevel = r.f32();
+    for (const n of ['cutTime', 'biteTime', 'scratchTime', 'bleedingTime', 'alcoholLevel', 'additionalPain', 'deepWoundTime']) f[n] = r.f32();
+    for (const n of ['haveGlass', 'getBandageXp', 'stitched']) f[n] = r.bool();
+    f.stitchTime = r.f32();
+    f.getStitchXp = r.bool();
+    f.getSplintXp = r.bool();
+    f.fractureTime = r.f32();
+    f.splint = r.bool();
+    if (f.splint.v) f.splintFactor = r.f32();
+    f.haveBullet = r.bool();
+    f.burnTime = r.f32();
+    f.needBurnWash = r.bool();
+    f.lastTimeBurnWash = r.f32();
+    f.splintItem = r.str(128);
+    f.bandageType = r.str(128);
+    for (const n of ['cutTime2', 'wetness', 'stiffness', 'comfreyFactor', 'garlicFactor', 'plantainFactor']) f[n] = r.f32();
+    return f;
+  }
+
+  function parseBody(b, at) {
+    const r = new R(b, at);
+    const parts = [];
+    for (let i = 0; i < 17; i++) {
+      const start = r.o;
+      const f = parsePart(r);
+      parts.push({ start, end: r.o, f });
+    }
+    const tr = {};
+    tr.catchACold = r.f32();
+    tr.hasACold = r.bool();
+    tr.coldStrength = r.f32();
+    tr.timeToSneezeOrCough = r.i32();
+    tr.reduceFakeInfection = r.bool();
+    tr.healthFromFoodTimer = r.f32();
+    tr.painReduction = r.f32();
+    tr.coldReduction = r.f32();
+    tr.infectionTime = r.f32();
+    tr.infectionMortalityDuration = r.f32();
+    tr.coldDamageStage = r.f32();
+    return { parts, tr, end: r.o };
+  }
+
+  function parseStats(b, off) {
+    const r = new R(b, off);
+    const st = {};
+    for (const s of STATS) {
+      const f = r.f32();
+      if (f.v < s.lo || f.v > s.hi) throw BAD;
+      st[s.k] = f;
+    }
+    return st;
+  }
+
+  /* After the BodyDamage trailer: thermoregulator = bool, 9 floats, int n, n × 40 bytes. */
+  function thermoAt(b, o) {
+    try {
+      const r = new R(b, o);
+      r.bool();
+      for (let i = 0; i < 9; i++) r.f32();
+      const n = r.i32().v;
+      if (n < 1 || n > 64) return null;
+      const end = r.o + 40 * n;
+      if (end > b.length) return null;
+      return { off: o, nodes: n, end };
+    } catch (e) {
+      if (e === BAD) return null;
+      throw e;
+    }
+  }
+
+  const ID_RE = /^[A-Za-z0-9_:. \-]{1,64}$/;
+  const PERK_RE = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
+
+  function parseTraitsAt(b, o) {
+    try {
+      const r = new R(b, o);
+      const n = r.i32().v;
+      if (n < 0 || n > 200) return null;
+      const list = [];
+      for (let i = 0; i < n; i++) list.push(r.str(64, ID_RE));
+      return { off: o, list, end: r.o };
+    } catch (e) {
+      if (e === BAD) return null;
+      throw e;
+    }
+  }
+
+  function parseSkillsAt(b, o) {
+    try {
+      const r = new R(b, o);
+      const totalXp = r.f32();
+      const level = r.i32();
+      const lastLevel = r.i32();
+      if (level.v < 0 || level.v > 1000 || lastLevel.v < 0 || lastLevel.v > 1000) return null;
+      const nx = r.i32().v;
+      if (nx < 0 || nx > 200) return null;
+      const xp = [];
+      for (let i = 0; i < nx; i++) {
+        const name = r.str(40, PERK_RE);
+        const v = r.f32();
+        if (v.v < 0 || v.v > 1e7) return null;
+        xp.push({ name: name.v, f: v });
+      }
+      const np = r.i32().v;
+      if (np < 0 || np > 200) return null;
+      const perks = [];
+      for (let i = 0; i < np; i++) {
+        const name = r.str(40, PERK_RE);
+        const lv = r.i32();
+        if (lv.v < 0 || lv.v > 20) return null;
+        perks.push({ name: name.v, f: lv });
+      }
+      return { totalXp, level, lastLevel, xp, perks, end: r.o };
+    } catch (e) {
+      if (e === BAD) return null;
+      throw e;
+    }
+  }
+
+  const FIELD_SIZE = { b: 1, f: 4, i: 4 };
+
+  /** Build the field registry: id → { o, t } for every fixed-size value we may touch. */
+  function registry(lay) {
+    const F = {};
+    STATS.forEach((s) => { F['stat.' + s.k] = lay.stats[s.k]; });
+    lay.parts.forEach((p, i) => {
+      for (const [k, f] of Object.entries(p.f)) if (f.t !== 's') F[`part.${i}.${k}`] = f;
+    });
+    for (const [k, f] of Object.entries(lay.tr)) F['tr.' + k] = f;
+    if (lay.skills) {
+      lay.skills.xp.forEach((x, i) => { F[`xp.${i}`] = x.f; });
+      lay.skills.perks.forEach((x, i) => { F[`perk.${i}`] = x.f; });
+    }
+    return F;
+  }
+
+  function detect(b) {
+    const need = 96 + 17 * 93 + 38;
+    const cands = [];
+    for (let s = 0; s + need <= b.length; s++) {
+      const p = s + 96;
+      let ok = true;
+      for (let i = 0; i < 8; i++) if (b[p + i] > 1) { ok = false; break; }
+      if (!ok) continue;
+      try {
+        const body = parseBody(b, p);
+        const stats = parseStats(b, s);
+        cands.push({ s, body, stats });
+      } catch (e) {
+        if (e !== BAD) throw e;
+      }
+    }
+    if (!cands.length) throw fail('layoutUnknown', { size: b.length });
+    let pick = cands;
+    if (cands.length > 1) {
+      const withThermo = cands.filter((c) => thermoAt(b, c.body.end));
+      if (withThermo.length !== 1) throw fail('layoutAmbiguous', { n: cands.length, offs: cands.map((c) => c.s).slice(0, 6).join(', ') });
+      pick = withThermo;
+    }
+    const c = pick[0];
+    const lay = {
+      size: b.length,
+      candidates: cands.length,
+      statsOff: c.s,
+      partsOff: c.s + 96,
+      bodyEnd: c.body.end,
+      stats: c.stats,
+      parts: c.body.parts,
+      tr: c.body.tr,
+      thermo: thermoAt(b, c.body.end),
+      traits: null,
+      skills: null,
+    };
+    // Traits and skills are optional: parse them when the layout after the body is recognisable.
+    const starts = [];
+    if (lay.thermo) starts.push(lay.thermo.end);
+    for (let o = c.body.end; o < Math.min(b.length - 16, c.body.end + 6000); o++) if (!starts.includes(o)) starts.push(o);
+    for (const o of starts) {
+      const tr = parseTraitsAt(b, o);
+      if (!tr) continue;
+      const sk = parseSkillsAt(b, tr.end);
+      if (!sk) { if (o === (lay.thermo && lay.thermo.end)) { lay.traits = tr; break; } continue; }
+      lay.traits = tr;
+      lay.skills = sk;
+      break;
+    }
+    lay.F = registry(lay);
+    return lay;
+  }
+
+  /* ---- value access ---- */
+  const view = (b) => new DataView(b.buffer, b.byteOffset, b.byteLength);
+  function get(b, f) {
+    if (f.t === 'b') return b[f.o];
+    if (f.t === 'f') return view(b).getFloat32(f.o, false);
+    if (f.t === 'i') return view(b).getInt32(f.o, false);
+    return null;
+  }
+  function set(b, f, v) {
+    if (f.t === 'b') b[f.o] = v ? 1 : 0;
+    else if (f.t === 'f') view(b).setFloat32(f.o, v, false);
+    else if (f.t === 'i') view(b).setInt32(f.o, v | 0, false);
+  }
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  /* ---- operations (all same-length, in place) ---- */
+  function setStat(b, lay, key, v) {
+    const d = STATS.find((s) => s.k === key);
+    if (!d || !d.edit || !Number.isFinite(v)) return;
+    set(b, lay.stats[key], clamp(v, d.min, d.max));
+  }
+  function setPartHealth(b, lay, i, v) {
+    if (!Number.isFinite(v)) return;
+    set(b, lay.parts[i].f.health, clamp(v, 0, 100));
+  }
+  function clearWound(b, lay, i, flag) {
+    const f = lay.parts[i].f;
+    if (flag === 'fracture') { set(b, f.fractureTime, 0); return; }
+    if (flag === 'burn') { set(b, f.burnTime, 0); return; }
+    if (flag === 'woundInfection') { if (f.woundInfectionLevel) set(b, f.woundInfectionLevel, 0); return; }
+    if (!WOUND_FLAGS[flag]) return;
+    set(b, f[flag], 0);
+    for (const t of WOUND_FLAGS[flag]) set(b, f[t], 0);
+  }
+  function healPart(b, lay, i) {
+    const f = lay.parts[i].f;
+    for (const n of Object.keys(WOUND_FLAGS)) set(b, f[n], 0);
+    set(b, f.health, 100);
+    for (const n of TIMERS_ZERO) if (f[n]) set(b, f[n], 0);
+  }
+  function stopBleeding(b, lay) {
+    lay.parts.forEach((p) => { set(b, p.f.bleeding, 0); set(b, p.f.bleedingTime, 0); });
+  }
+  function cureInfection(b, lay) {
+    lay.parts.forEach((p) => {
+      for (const n of ['bitten', 'infected', 'fakeInfected']) set(b, p.f[n], 0);
+      set(b, p.f.biteTime, 0);
+    });
+    set(b, lay.tr.infectionTime, -1);
+    set(b, lay.tr.infectionMortalityDuration, -1);
+    set(b, lay.tr.reduceFakeInfection, 0);
+    set(b, lay.stats.ZombieInfection, 0);
+    set(b, lay.stats.ZombieFever, 0);
+  }
+  /** Full recovery: exactly what was applied to the character in the first manual repair. */
+  function healAll(b, lay) {
+    lay.parts.forEach((_, i) => healPart(b, lay, i));
+    set(b, lay.tr.infectionTime, -1);
+    set(b, lay.tr.infectionMortalityDuration, -1);
+    set(b, lay.tr.reduceFakeInfection, 0);
+    set(b, lay.tr.coldDamageStage, 0);
+    for (const n of ['ZombieInfection', 'ZombieFever', 'Pain', 'Poison', 'Sickness', 'FoodSickness']) set(b, lay.stats[n], 0);
+  }
+  function relaxMuscles(b, lay) {
+    lay.parts.forEach((p) => set(b, p.f.stiffness, 0));
+  }
+  const NEEDS = ['Hunger', 'Thirst', 'Fatigue', 'Endurance', 'Stress', 'Boredom', 'Unhappiness', 'Panic', 'Morale', 'Sanity', 'Intoxication', 'NicotineWithdrawal'];
+  function resetNeeds(b, lay) {
+    for (const k of NEEDS) setStat(b, lay, k, STATS.find((s) => s.k === k).def);
+  }
+  function setPerkLevel(b, lay, i, v) {
+    if (!lay.skills || !lay.skills.perks[i] || !Number.isFinite(v)) return;
+    set(b, lay.skills.perks[i].f, clamp(Math.round(v), 0, 10));
+  }
+  function setPerkXp(b, lay, i, v) {
+    if (!lay.skills || !lay.skills.xp[i] || !Number.isFinite(v)) return;
+    set(b, lay.skills.xp[i].f, clamp(v, 0, 1e6));
+  }
+
+  /* ---- read-only summaries ---- */
+  function isInfected(b, lay) {
+    return get(b, lay.stats.ZombieInfection) > 0.0001
+      || get(b, lay.tr.infectionTime) >= 0
+      || lay.parts.some((p) => get(b, p.f.bitten) || get(b, p.f.infected));
+  }
+  function summary(b, lay) {
+    const hs = lay.parts.map((p) => get(b, p.f.health));
+    const flagged = (n) => lay.parts.filter((p) => get(b, p.f[n])).length;
+    return {
+      minHealth: Math.min(...hs),
+      avgHealth: hs.reduce((a, x) => a + x, 0) / hs.length,
+      infected: isInfected(b, lay),
+      bleeding: flagged('bleeding'),
+      bitten: flagged('bitten'),
+      wounded: lay.parts.filter((p) => get(b, p.f.cut) || get(b, p.f.scratched) || get(b, p.f.deepWounded) || get(b, p.f.haveGlass) || get(b, p.f.haveBullet)).length,
+      fractured: lay.parts.filter((p) => get(b, p.f.fractureTime) > 0).length,
+      burnt: lay.parts.filter((p) => get(b, p.f.burnTime) > 0).length,
+      pain: get(b, lay.stats.Pain),
+    };
+  }
+  /** green / yellow / red / dead, like a field triage tag. */
+  function triage(b, lay, isDead) {
+    if (isDead) return 'dead';
+    const s = summary(b, lay);
+    if (s.infected || s.bleeding || s.minHealth < 35) return 'red';
+    if (s.minHealth < 90 || s.wounded || s.fractured || s.burnt || s.pain > 10) return 'yellow';
+    return 'green';
+  }
+
+  /** Every value that differs between two blobs, as { id, was, now }. */
+  function diff(orig, work, lay) {
+    const out = [];
+    for (const [id, f] of Object.entries(lay.F)) {
+      const a = get(orig, f), c = get(work, f);
+      if (f.t === 'f' ? Object.is(a, c) === false && a !== c : a !== c) out.push({ id, was: a, now: c, t: f.t });
+    }
+    return out;
+  }
+
+  /** Safety net: only registered fields changed, and the layout is still found at the same place. */
+  function verify(orig, work, lay) {
+    if (orig.length !== work.length) throw fail('verifyLength');
+    const allowed = new Uint8Array(orig.length);
+    for (const f of Object.values(lay.F)) for (let i = 0; i < FIELD_SIZE[f.t]; i++) allowed[f.o + i] = 1;
+    let changed = 0;
+    for (let i = 0; i < orig.length; i++) {
+      if (orig[i] === work[i]) continue;
+      changed++;
+      if (!allowed[i]) throw fail('verifyStray', { at: i });
+    }
+    const again = detect(work);
+    if (again.statsOff !== lay.statsOff || again.bodyEnd !== lay.bodyEnd) throw fail('verifyLayout');
+    for (const s of STATS) {
+      const v = get(work, again.stats[s.k]);
+      if (!Number.isFinite(v)) throw fail('verifyLayout');
+    }
+    again.parts.forEach((p, i) => {
+      if (p.start !== lay.parts[i].start || p.end !== lay.parts[i].end) throw fail('verifyLayout');
+      const h = get(work, p.f.health);
+      if (!(h >= 0 && h <= 100.0001)) throw fail('verifyHealth', { part: i, value: h });
+    });
+    return changed;
+  }
+
+  return {
+    STATS, PARTS, WOUND_FLAGS, NEEDS, detect, get, set, setStat, setPartHealth, clearWound, healPart,
+    stopBleeding, cureInfection, healAll, relaxMuscles, resetNeeds, setPerkLevel, setPerkXp, summary,
+    triage, isInfected, diff, verify,
+  };
+})();
+
+
+/* ===== Interface texts (Russian is the default, English is a full translation) ===== */
+const I18N = {
+  ru: {
+    'app.title': 'Правка персонажей Project Zomboid',
+    'app.lang': 'Язык',
+    'app.theme': 'Сменить тему',
+    'app.skip': 'К содержимому',
+
+    'tag.blankState': 'Положите сюда players.db',
+    'tag.blankText': 'Перетащите файл на карточку или выберите его вручную.',
+    'tag.pick': 'Выбрать файл',
+    'tag.sub1': 'Таблица {table}, запись {id}',
+    'tag.sub2': 'Версия мира {ver}',
+    'st.green': 'Здоров',
+    'st.yellow': 'Нужна помощь',
+    'st.red': 'Критическое состояние',
+    'st.dead': 'Погиб',
+    'v.health': 'Здоровье тела',
+    'v.weak': 'Слабее всего',
+    'v.infection': 'Заражение',
+    'v.none': 'нет',
+    'v.yes': 'есть',
+    'v.bleeding': 'Кровотечение',
+    'v.parts': '{n} шт.',
+    'v.pain': 'Боль',
+
+    'intro.title': 'Как это работает',
+    'intro.s1': 'Закройте игру полностью.',
+    'intro.s2': 'Найдите файл сохранения: <code>Zomboid/Saves/&lt;режим&gt;/&lt;название&gt;/players.db</code>. В Windows папка Zomboid лежит в вашей пользовательской папке.',
+    'intro.s3': 'Перетащите players.db на карточку слева или нажмите «Выбрать файл».',
+    'intro.s4': 'Поправьте персонажа, скачайте готовый файл и положите его на место старого.',
+    'about.title': 'Что умеет и чего не делает',
+    'about.p1': 'Воскрешает и лечит, снимает заражение и кровотечение, правит здоровье частей тела, показатели и уровни навыков.',
+    'about.p2': 'Всё считается в браузере, без интернета: файл никуда не отправляется. Кодировка текста внутри базы (UTF-8, UTF-16) определяется сама, кириллические имена читаются нормально.',
+    'about.p3': 'Правятся только числа внутри файла, его размер не меняется. Если структура персонажа не узнана, редактор откажется что-либо менять, а не испортит сохранение. Проверено на Build 42, версия мира 253.',
+
+    'file.size': '{kb} КБ',
+    'file.enc': 'Кодировка текста в базе: {enc}',
+    'file.another': 'Открыть другой файл',
+    'file.pick': 'Персонаж',
+    'file.local': 'локальный',
+    'file.network': 'сетевой',
+    'file.unsupported': 'структура не распознана',
+    'file.dead': 'мёртв',
+    'file.wal': 'База в режиме WAL. Если рядом лежит файл players.db-wal, закройте игру: иначе он может затереть правки.',
+    'file.trunc': 'Размер файла не кратен размеру страницы базы: возможно, файл обрезан. Правка может не получиться.',
+
+    'act.title': 'Быстрые действия',
+    'act.revive': 'Воскресить и вылечить',
+    'act.heal': 'Вылечить полностью',
+    'act.cure': 'Снять заражение',
+    'act.bleed': 'Остановить кровотечение',
+    'act.needs': 'Восстановить потребности',
+    'act.relax': 'Расслабить мышцы',
+    'act.reset': 'Отменить все правки',
+    'act.hint': 'Воскрешение снимает отметку о смерти, возвращает здоровье всем частям тела, убирает укусы, раны, кровотечение и вирус, обнуляет боль и болезни.',
+    'act.hintHeal': 'Лечение возвращает здоровье всем частям тела, убирает укусы, раны, кровотечение и вирус, обнуляет боль и болезни. Отметка о смерти не меняется.',
+
+    'tab.body': 'Тело',
+    'tab.stats': 'Показатели',
+    'tab.skills': 'Навыки и черты',
+    'tab.changes': 'Изменения',
+
+    'body.hint': 'Нажмите на часть тела на карточке или выберите её в списке.',
+    'body.heal': 'Вылечить',
+    'body.healAria': 'Вылечить: {part}',
+    'body.healthAria': 'Здоровье: {part}',
+    'body.clear': 'Снять: {flag}',
+
+    'part.Hand_L': 'Левая кисть', 'part.Hand_R': 'Правая кисть',
+    'part.ForeArm_L': 'Левое предплечье', 'part.ForeArm_R': 'Правое предплечье',
+    'part.UpperArm_L': 'Левое плечо', 'part.UpperArm_R': 'Правое плечо',
+    'part.Torso_Upper': 'Грудь', 'part.Torso_Lower': 'Живот',
+    'part.Head': 'Голова', 'part.Neck': 'Шея', 'part.Groin': 'Пах',
+    'part.UpperLeg_L': 'Левое бедро', 'part.UpperLeg_R': 'Правое бедро',
+    'part.LowerLeg_L': 'Левая голень', 'part.LowerLeg_R': 'Правая голень',
+    'part.Foot_L': 'Левая стопа', 'part.Foot_R': 'Правая стопа',
+
+    'fl.cut': 'Порез', 'fl.bitten': 'Укус', 'fl.scratched': 'Царапина', 'fl.bleeding': 'Кровотечение',
+    'fl.deepWounded': 'Глубокая рана', 'fl.fakeInfected': 'Ложное заражение', 'fl.infected': 'Заражение вирусом',
+    'fl.haveGlass': 'Осколок стекла', 'fl.haveBullet': 'Пуля', 'fl.fracture': 'Перелом', 'fl.burn': 'Ожог',
+    'fl.woundInfection': 'Инфекция раны', 'fl.bandaged': 'Повязка', 'fl.stitched': 'Швы', 'fl.splint': 'Шина',
+
+    'sg.needs': 'Потребности',
+    'sg.mind': 'Психика',
+    'sg.body': 'Самочувствие',
+    'sg.virus': 'Вирус',
+    'sg.view': 'Только просмотр',
+    'sg.note': 'Шкала от 0 до 100. Значения за пределами допустимых игра не примет, поэтому редактор их обрезает.',
+    's.Hunger': 'Голод', 's.Hunger.h': '0 — сыт',
+    's.Thirst': 'Жажда', 's.Thirst.h': '0 — нет жажды',
+    's.Fatigue': 'Усталость', 's.Fatigue.h': '0 — бодр',
+    's.Endurance': 'Выносливость', 's.Endurance.h': '100 — полные силы',
+    's.Stress': 'Стресс', 's.Panic': 'Паника', 's.Boredom': 'Скука', 's.Unhappiness': 'Грусть',
+    's.Morale': 'Настроение', 's.Morale.h': '100 — отличное',
+    's.Sanity': 'Рассудок', 's.Sanity.h': '100 — ясный ум',
+    's.Pain': 'Боль', 's.Sickness': 'Болезнь', 's.FoodSickness': 'Отравление едой', 's.Poison': 'Отравление',
+    's.Intoxication': 'Опьянение', 's.NicotineWithdrawal': 'Тяга к никотину',
+    's.ZombieInfection': 'Заражение вирусом', 's.ZombieInfection.h': '100 — смертельно',
+    's.ZombieFever': 'Лихорадка',
+    's.Anger': 'Злость', 's.Discomfort': 'Дискомфорт', 's.Fitness': 'Физическая форма (скрытый)', 's.Idleness': 'Бездействие',
+    's.Temperature': 'Температура тела, °C', 's.Wetness': 'Намокание',
+
+    'sk.title': 'Навыки',
+    'sk.name': 'Навык',
+    'sk.level': 'Уровень',
+    'sk.xp': 'Опыт',
+    'sk.note': 'Уровень и опыт хранятся отдельно: если поднять только уровень, шкала опыта в игре может выглядеть странно, опыт можно поправить рядом. Навыки уровня 0 в файле не записаны, добавить их нельзя, потому что это изменило бы размер файла.',
+    'sk.none': 'В этом файле навыки не распознаны.',
+    'sk.noLevel': 'нет записи',
+    'tr.title': 'Черты',
+    'tr.note': 'Только просмотр: добавить или убрать черту, не меняя размер файла, нельзя.',
+    'tr.none': 'Черты не распознаны или не выбраны.',
+
+    'ch.title': 'Что будет изменено',
+    'ch.none': 'Пока ничего не изменено.',
+    'ch.dead': 'Отметка о смерти',
+    'ch.deadVal': 'мёртв → жив',
+    'ch.who': 'Персонаж: {name}',
+    'ch.bytes': 'Изменено байт в файле: {n}',
+
+    'dl.button': 'Скачать players.db',
+    'dl.backup': 'Скачать копию оригинала',
+    'dl.count': 'Изменено значений: {n}',
+    'dl.nothing': 'Правок пока нет',
+    'dl.doneTitle': 'Файл собран и проверен',
+    'dl.c1': 'Размер файла не изменился: {n} байт.',
+    'dl.c2': 'Файл перечитан заново, значения совпали с задуманными.',
+    'dl.c3': 'Структура персонажа найдена на прежнем месте, посторонние байты не тронуты.',
+    'dl.c4': 'Изменено байт: {n}.',
+    'dl.nextTitle': 'Что делать дальше',
+    'dl.n1': 'Убедитесь, что игра закрыта.',
+    'dl.n2': 'Сохраните копию старого players.db (кнопка «Скачать копию оригинала» тоже подойдёт).',
+    'dl.n3': 'Положите новый файл на место старого с тем же именем <code>players.db</code>.',
+    'dl.n4': 'Если рядом есть <code>players.db-journal</code> или <code>players.db-wal</code>, удалите их, пока игра закрыта.',
+
+    'err.title': 'Не получилось',
+    'err.notSqlite': 'Это не база SQLite. Нужен файл players.db из папки сохранения.',
+    'err.badHeader': 'Заголовок базы повреждён или необычный ({what}).',
+    'err.corrupt': 'Файл повреждён или обрезан ({where}).',
+    'err.noPlayers': 'В файле нет данных персонажей: таблиц localPlayers и networkPlayers с заполненным полем data. Выберите именно players.db.',
+    'err.layoutUnknown': 'Структура данных этого персонажа не распознана (блок {size} байт). Скорее всего, версия игры устроена иначе. Файл не менялся.',
+    'err.layoutAmbiguous': 'В данных персонажа структура найдена в нескольких местах ({offs}), выбрать безопасно нельзя. Файл не менялся.',
+    'err.indexed': 'Поля персонажа входят в индекс «{index}», так что безопасно править такой файл нельзя.',
+    'err.lenMismatch': 'Размер данных изменился при правке. Файл не собран.',
+    'err.cannotSetDead': 'Отметку о смерти в этой записи нельзя изменить без изменения размера файла.',
+    'err.verifyLength': 'Проверка не пройдена: размер данных изменился. Файл не скачан.',
+    'err.verifyStray': 'Проверка не пройдена: изменился байт вне известных полей (позиция {at}). Файл не скачан.',
+    'err.verifyLayout': 'Проверка не пройдена: после правки структура персонажа читается иначе. Файл не скачан.',
+    'err.verifyHealth': 'Проверка не пройдена: здоровье части тела {part} вышло за пределы ({value}). Файл не скачан.',
+    'err.verifyReread': 'Проверка не пройдена: после сборки файл читается не так, как задумано. Файл не скачан.',
+    'err.generic': 'Непредвиденная ошибка: {msg}',
+    'err.details': 'Технические подробности',
+
+    'msg.loaded': 'Файл открыт, персонажей: {n}.',
+    'msg.reset': 'Правки отменены.',
+    'msg.done': 'Файл собран и проверен.',
+    'msg.applied': 'Применено: {what}.',
+
+    'foot.1': 'Правки выполняются на копии в памяти браузера. Исходный файл остаётся нетронутым, пока вы сами не замените его.',
+    'foot.2': 'Диапазоны значений основаны на известном устройстве игры. Перед заменой файла сохраняйте копию.',
+    'foot.3': 'Версия редактора 1.0. Структура персонажа проверена на сохранении 42.23.0-RC-2, версия мира 253.',
+    'noscript': 'Для работы редактора нужен включённый JavaScript.',
+  },
+
+  en: {
+    'app.title': 'Project Zomboid character editor',
+    'app.lang': 'Language',
+    'app.theme': 'Switch theme',
+    'app.skip': 'Skip to content',
+
+    'tag.blankState': 'Drop players.db here',
+    'tag.blankText': 'Drag the file onto the tag or choose it manually.',
+    'tag.pick': 'Choose file',
+    'tag.sub1': 'Table {table}, row {id}',
+    'tag.sub2': 'World version {ver}',
+    'st.green': 'Healthy',
+    'st.yellow': 'Needs care',
+    'st.red': 'Critical',
+    'st.dead': 'Deceased',
+    'v.health': 'Body health',
+    'v.weak': 'Weakest part',
+    'v.infection': 'Infection',
+    'v.none': 'none',
+    'v.yes': 'present',
+    'v.bleeding': 'Bleeding',
+    'v.parts': '{n} parts',
+    'v.pain': 'Pain',
+
+    'intro.title': 'How it works',
+    'intro.s1': 'Close the game completely.',
+    'intro.s2': 'Find the save file: <code>Zomboid/Saves/&lt;mode&gt;/&lt;save name&gt;/players.db</code>. On Windows the Zomboid folder is inside your user folder.',
+    'intro.s3': 'Drop players.db onto the tag on the left or press “Choose file”.',
+    'intro.s4': 'Fix the character, download the result and put it in place of the old file.',
+    'about.title': 'What it does and what it does not',
+    'about.p1': 'Revives and heals, removes infection and bleeding, edits body part health, stats and skill levels.',
+    'about.p2': 'Everything runs in your browser, offline: the file is never uploaded. The text encoding inside the database (UTF-8, UTF-16) is detected automatically, so Cyrillic names read fine.',
+    'about.p3': 'Only numbers inside the file are edited, its size never changes. If the character layout is not recognised, the editor refuses to change anything instead of damaging the save. Verified on Build 42, world version 253.',
+
+    'file.size': '{kb} KB',
+    'file.enc': 'Database text encoding: {enc}',
+    'file.another': 'Open another file',
+    'file.pick': 'Character',
+    'file.local': 'local',
+    'file.network': 'network',
+    'file.unsupported': 'layout not recognised',
+    'file.dead': 'dead',
+    'file.wal': 'The database is in WAL mode. If a players.db-wal file sits next to it, close the game: otherwise it may overwrite your edits.',
+    'file.trunc': 'File size is not a multiple of the database page size: the file may be truncated. Editing may fail.',
+
+    'act.title': 'Quick actions',
+    'act.revive': 'Revive and heal',
+    'act.heal': 'Heal completely',
+    'act.cure': 'Remove infection',
+    'act.bleed': 'Stop bleeding',
+    'act.needs': 'Restore needs',
+    'act.relax': 'Relax muscles',
+    'act.reset': 'Undo all edits',
+    'act.hint': 'Reviving clears the death flag, restores every body part, removes bites, wounds, bleeding and the virus, and zeroes pain and illnesses.',
+    'act.hintHeal': 'Healing restores every body part, removes bites, wounds, bleeding and the virus, and zeroes pain and illnesses. The death flag is not touched.',
+
+    'tab.body': 'Body',
+    'tab.stats': 'Stats',
+    'tab.skills': 'Skills and traits',
+    'tab.changes': 'Changes',
+
+    'body.hint': 'Click a body part on the tag or pick it from the list.',
+    'body.heal': 'Heal',
+    'body.healAria': 'Heal: {part}',
+    'body.healthAria': 'Health: {part}',
+    'body.clear': 'Clear: {flag}',
+
+    'part.Hand_L': 'Left hand', 'part.Hand_R': 'Right hand',
+    'part.ForeArm_L': 'Left forearm', 'part.ForeArm_R': 'Right forearm',
+    'part.UpperArm_L': 'Left upper arm', 'part.UpperArm_R': 'Right upper arm',
+    'part.Torso_Upper': 'Chest', 'part.Torso_Lower': 'Abdomen',
+    'part.Head': 'Head', 'part.Neck': 'Neck', 'part.Groin': 'Groin',
+    'part.UpperLeg_L': 'Left thigh', 'part.UpperLeg_R': 'Right thigh',
+    'part.LowerLeg_L': 'Left shin', 'part.LowerLeg_R': 'Right shin',
+    'part.Foot_L': 'Left foot', 'part.Foot_R': 'Right foot',
+
+    'fl.cut': 'Cut', 'fl.bitten': 'Bite', 'fl.scratched': 'Scratch', 'fl.bleeding': 'Bleeding',
+    'fl.deepWounded': 'Deep wound', 'fl.fakeInfected': 'False infection', 'fl.infected': 'Virus infection',
+    'fl.haveGlass': 'Glass shard', 'fl.haveBullet': 'Bullet', 'fl.fracture': 'Fracture', 'fl.burn': 'Burn',
+    'fl.woundInfection': 'Wound infection', 'fl.bandaged': 'Bandage', 'fl.stitched': 'Stitches', 'fl.splint': 'Splint',
+
+    'sg.needs': 'Needs',
+    'sg.mind': 'Mind',
+    'sg.body': 'Well-being',
+    'sg.virus': 'Virus',
+    'sg.view': 'View only',
+    'sg.note': 'Scale 0 to 100. The game would not accept values outside the valid range, so the editor clamps them.',
+    's.Hunger': 'Hunger', 's.Hunger.h': '0 = full',
+    's.Thirst': 'Thirst', 's.Thirst.h': '0 = not thirsty',
+    's.Fatigue': 'Fatigue', 's.Fatigue.h': '0 = rested',
+    's.Endurance': 'Endurance', 's.Endurance.h': '100 = full strength',
+    's.Stress': 'Stress', 's.Panic': 'Panic', 's.Boredom': 'Boredom', 's.Unhappiness': 'Unhappiness',
+    's.Morale': 'Morale', 's.Morale.h': '100 = excellent',
+    's.Sanity': 'Sanity', 's.Sanity.h': '100 = clear mind',
+    's.Pain': 'Pain', 's.Sickness': 'Sickness', 's.FoodSickness': 'Food sickness', 's.Poison': 'Poison',
+    's.Intoxication': 'Intoxication', 's.NicotineWithdrawal': 'Nicotine withdrawal',
+    's.ZombieInfection': 'Virus infection', 's.ZombieInfection.h': '100 = lethal',
+    's.ZombieFever': 'Fever',
+    's.Anger': 'Anger', 's.Discomfort': 'Discomfort', 's.Fitness': 'Fitness (hidden)', 's.Idleness': 'Idleness',
+    's.Temperature': 'Body temperature, °C', 's.Wetness': 'Wetness',
+
+    'sk.title': 'Skills',
+    'sk.name': 'Skill',
+    'sk.level': 'Level',
+    'sk.xp': 'Experience',
+    'sk.note': 'Level and experience are stored separately: raising only the level can make the in-game XP bar look odd, so experience can be adjusted next to it. Level 0 skills are not written to the file and cannot be added without changing its size.',
+    'sk.none': 'No skills recognised in this file.',
+    'sk.noLevel': 'no entry',
+    'tr.title': 'Traits',
+    'tr.note': 'View only: a trait cannot be added or removed without changing the file size.',
+    'tr.none': 'No traits recognised or none selected.',
+
+    'ch.title': 'What will change',
+    'ch.none': 'Nothing has been changed yet.',
+    'ch.dead': 'Death flag',
+    'ch.deadVal': 'dead → alive',
+    'ch.who': 'Character: {name}',
+    'ch.bytes': 'Bytes changed in the file: {n}',
+
+    'dl.button': 'Download players.db',
+    'dl.backup': 'Download original copy',
+    'dl.count': 'Values changed: {n}',
+    'dl.nothing': 'No edits yet',
+    'dl.doneTitle': 'File built and verified',
+    'dl.c1': 'File size is unchanged: {n} bytes.',
+    'dl.c2': 'The file was read back and the values match what was intended.',
+    'dl.c3': 'The character layout is found in the same place and no stray bytes were touched.',
+    'dl.c4': 'Bytes changed: {n}.',
+    'dl.nextTitle': 'What to do next',
+    'dl.n1': 'Make sure the game is closed.',
+    'dl.n2': 'Keep a copy of the old players.db (the “Download original copy” button works too).',
+    'dl.n3': 'Put the new file in place of the old one, keeping the name <code>players.db</code>.',
+    'dl.n4': 'If <code>players.db-journal</code> or <code>players.db-wal</code> sit next to it, delete them while the game is closed.',
+
+    'err.title': 'That did not work',
+    'err.notSqlite': 'This is not an SQLite database. You need players.db from the save folder.',
+    'err.badHeader': 'The database header is damaged or unusual ({what}).',
+    'err.corrupt': 'The file is damaged or truncated ({where}).',
+    'err.noPlayers': 'No character data found: no localPlayers or networkPlayers table with a filled data column. Pick players.db itself.',
+    'err.layoutUnknown': 'The layout of this character data is not recognised ({size} byte block). The game version is probably different. The file was not changed.',
+    'err.layoutAmbiguous': 'The character layout matches in several places ({offs}), so it is not safe to pick one. The file was not changed.',
+    'err.indexed': 'The character columns are part of index “{index}”, so this file cannot be edited safely.',
+    'err.lenMismatch': 'The data size changed during editing. The file was not built.',
+    'err.cannotSetDead': 'The death flag of this row cannot be changed without changing the file size.',
+    'err.verifyLength': 'Verification failed: the data size changed. Nothing was downloaded.',
+    'err.verifyStray': 'Verification failed: a byte outside the known fields changed (position {at}). Nothing was downloaded.',
+    'err.verifyLayout': 'Verification failed: the character layout reads differently after editing. Nothing was downloaded.',
+    'err.verifyHealth': 'Verification failed: health of body part {part} is out of range ({value}). Nothing was downloaded.',
+    'err.verifyReread': 'Verification failed: the built file does not read back as intended. Nothing was downloaded.',
+    'err.generic': 'Unexpected error: {msg}',
+    'err.details': 'Technical details',
+
+    'msg.loaded': 'File opened, characters: {n}.',
+    'msg.reset': 'Edits undone.',
+    'msg.done': 'File built and verified.',
+    'msg.applied': 'Applied: {what}.',
+
+    'foot.1': 'Edits are made on an in-memory copy. The original file stays untouched until you replace it yourself.',
+    'foot.2': 'Value ranges are based on how the game works. Keep a copy before replacing a file.',
+    'foot.3': 'Editor version 1.0. Character layout verified on a 42.23.0-RC-2 save, world version 253.',
+    'noscript': 'The editor needs JavaScript to be enabled.',
+  },
+};
+
+/* Skill names. Unknown ids are shown as they are. */
+const PERK_RU = {
+  Fitness: 'Фитнес', Strength: 'Сила', Axe: 'Топор', Blunt: 'Длинное дробящее', SmallBlunt: 'Короткое дробящее',
+  LongBlade: 'Длинное лезвие', SmallBlade: 'Короткое лезвие', Spear: 'Копьё', Maintenance: 'Обслуживание оружия',
+  Sprinting: 'Спринт', Lightfoot: 'Лёгкая поступь', Nimble: 'Проворство', Sneak: 'Скрытность',
+  Aiming: 'Прицеливание', Reloading: 'Перезарядка', Woodwork: 'Плотницкое дело', Cooking: 'Кулинария',
+  Farming: 'Земледелие', Doctor: 'Первая помощь', Electricity: 'Электрика', MetalWelding: 'Сварка',
+  Mechanics: 'Механика', Tailoring: 'Шитьё', Fishing: 'Рыбалка', Trapping: 'Ловушки',
+  PlantScavenging: 'Собирательство', Blacksmith: 'Кузнечное дело', Masonry: 'Каменная кладка',
+  Pottery: 'Гончарное дело', Carving: 'Резьба', FlintKnapping: 'Обработка кремня', Glassmaking: 'Стеклодувное дело',
+  Husbandry: 'Животноводство', Butchering: 'Разделка', Tracking: 'Выслеживание', Herbalist: 'Травничество',
+};
+
+/* ===== Interface ===== */
+(() => {
+  'use strict';
+
+  /* ---------- helpers ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const NS = 'http://www.w3.org/2000/svg';
+  function build(el, attrs, kids) {
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === undefined || v === null || v === false) continue;
+        if (k === 'class') el.setAttribute('class', v);
+        else if (k === 'text') el.textContent = v;
+        else if (k === 'html') el.innerHTML = v; // static strings from I18N only, never user data
+        else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+        else el.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    for (const kid of kids.flat(Infinity)) {
+      if (kid === null || kid === undefined || kid === false) continue;
+      el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+  const h = (tag, attrs, ...kids) => build(document.createElement(tag), attrs, kids);
+  const sv = (tag, attrs, ...kids) => build(document.createElementNS(NS, tag), attrs, kids);
+  const r1 = (x) => Math.round(x * 10) / 10;
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const fmtNum = (x) => (x === 0 ? '0' : Math.abs(x) < 0.01 ? String(Number(x.toPrecision(2))) : String(r2(x)));
+
+  /* ---------- language and theme ---------- */
+  let LANG = 'ru';
+  try { const s = localStorage.getItem('pze.lang'); if (s === 'ru' || s === 'en') LANG = s; } catch (e) { /* storage may be blocked */ }
+  function t(k, v) {
+    let s = (I18N[LANG] && I18N[LANG][k]) ?? I18N.ru[k] ?? k;
+    if (v) s = s.replace(/\{(\w+)\}/g, (m, n) => (v[n] !== undefined ? v[n] : m));
+    return s;
+  }
+  const partName = (i) => t('part.' + PZ.PARTS[i]);
+  const perkName = (id) => (LANG === 'ru' ? (PERK_RU[id] || id) : id.replace(/([a-z])([A-Z])/g, '$1 $2'));
+  const FIELD = {
+    health: ['Здоровье', 'Health'], bleedingTime: ['Время кровотечения', 'Bleeding timer'],
+    biteTime: ['Время укуса', 'Bite timer'], cutTime: ['Время пореза', 'Cut timer'], cutTime2: ['Время пореза (2)', 'Cut timer (2)'],
+    scratchTime: ['Время царапины', 'Scratch timer'], deepWoundTime: ['Время глубокой раны', 'Deep wound timer'],
+    fractureTime: ['Время перелома', 'Fracture timer'], burnTime: ['Время ожога', 'Burn timer'],
+    additionalPain: ['Дополнительная боль', 'Additional pain'], woundInfectionLevel: ['Уровень инфекции раны', 'Wound infection level'],
+    stiffness: ['Скованность мышц', 'Muscle stiffness'],
+    infectionTime: ['Таймер заражения', 'Infection timer'], infectionMortalityDuration: ['Время до смерти от вируса', 'Time to death from virus'],
+    reduceFakeInfection: ['Снижение ложного заражения', 'Fake infection reduction'], coldDamageStage: ['Стадия холодового урона', 'Cold damage stage'],
+  };
+  const fieldName = (k) => (FIELD[k] ? FIELD[k][LANG === 'ru' ? 0 : 1] : (I18N[LANG]['fl.' + k] ? t('fl.' + k) : k));
+
+  function applyTheme(mode) {
+    const root = document.documentElement;
+    if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode);
+    else root.removeAttribute('data-theme');
+  }
+  try { applyTheme(localStorage.getItem('pze.theme')); } catch (e) { /* ignore */ }
+  function toggleTheme() {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark'
+      || (!document.documentElement.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    const next = dark ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('pze.theme', next); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- state ---------- */
+  const S = { name: '', bytes: null, db: null, players: [], sel: 0, tab: 'body', part: -1, error: null, result: null };
+  const UI = { binds: [], tag: null, tabBtns: {}, panels: {}, dl: null, chg: null, resultBox: null };
+  const cur = () => S.players[S.sel] || null;
+  const announce = (msg) => { const el = $('#live'); if (el) { el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 30); } };
+  const playerName = (p) => String(p.row.v.name || p.row.v.username || ('#' + p.row.rowid));
+
+  function mkPlayer(row) {
+    const dead = row.v.isdead ? 1 : 0;
+    return { row, key: row.key, orig: row.blob, work: row.blob.slice(), lay: null, err: null, tried: false, deadOrig: dead, dead };
+  }
+  function prep(p) {
+    if (p.tried) return p;
+    p.tried = true;
+    try { p.lay = PZ.detect(p.row.blob); } catch (e) { p.err = e; }
+    return p;
+  }
+
+  /* ---------- changes ---------- */
+  function labelFor(id) {
+    let m;
+    if ((m = /^stat\.(\w+)$/.exec(id))) return t('s.' + m[1]);
+    if ((m = /^part\.(\d+)\.(\w+)$/.exec(id))) return `${partName(+m[1])}: ${fieldName(m[2])}`;
+    if ((m = /^tr\.(\w+)$/.exec(id))) return fieldName(m[1]);
+    return id;
+  }
+  function groupOf(id) {
+    if (id === 'dead' || id.startsWith('tr.')) return 'state';
+    if (id.startsWith('part.')) return 'parts';
+    if (id.startsWith('stat.')) return 'stats';
+    return 'skills';
+  }
+  function labelForSkill(p, id) {
+    const m = /^(perk|xp)\.(\d+)$/.exec(id);
+    if (!m || !p.lay.skills) return id;
+    const list = m[1] === 'perk' ? p.lay.skills.perks : p.lay.skills.xp;
+    return `${perkName(list[+m[2]].name)}: ${m[1] === 'perk' ? t('sk.level') : t('sk.xp')}`;
+  }
+  function fmtVal(id, v, type) {
+    if (type === 'b') return v ? (LANG === 'ru' ? 'да' : 'yes') : (LANG === 'ru' ? 'нет' : 'no');
+    let m;
+    if ((m = /^stat\.(\w+)$/.exec(id))) {
+      const d = PZ.STATS.find((s) => s.k === m[1]);
+      return r1(v * d.scale) + (d.scale === 100 ? '%' : '');
+    }
+    if (/\.health$/.test(id)) return r1(v) + '%';
+    return type === 'i' ? String(v) : fmtNum(v);
+  }
+  function changesOf(p) {
+    if (!p.lay) return [];
+    const list = PZ.diff(p.orig, p.work, p.lay).map((d) => ({
+      id: d.id, group: groupOf(d.id),
+      label: groupOf(d.id) === 'skills' ? labelForSkill(p, d.id) : labelFor(d.id),
+      was: fmtVal(d.id, d.was, d.t), now: fmtVal(d.id, d.now, d.t),
+    }));
+    if (p.dead !== p.deadOrig) list.unshift({ id: 'dead', group: 'state', label: t('ch.dead'), was: LANG === 'ru' ? 'мёртв' : 'dead', now: LANG === 'ru' ? 'жив' : 'alive' });
+    return list;
+  }
+  const allChanges = () => S.players.map((p) => ({ p, list: changesOf(p) }));
+  const totalChanges = () => allChanges().reduce((a, c) => a + c.list.length, 0);
+
+  /* ---------- colours ---------- */
+  const CM = (() => { try { return CSS.supports('color', 'color-mix(in srgb, red 50%, blue)'); } catch (e) { return false; } })();
+  function healthColor(v) {
+    const x = Math.max(0, Math.min(100, v));
+    if (CM) return x < 50 ? `color-mix(in srgb, var(--yellow) ${x * 2}%, var(--red))` : `color-mix(in srgb, var(--green) ${(x - 50) * 2}%, var(--yellow))`;
+    return `hsl(${Math.round(x * 1.25)} 60% 48%)`;
+  }
+
+  /* ---------- tag with body figure ---------- */
+  const REGIONS = [
+    { x: 150, y: 196, w: 22, h: 30, rx: 10 }, { x: 48, y: 196, w: 22, h: 30, rx: 10 },   // hands L R
+    { x: 152, y: 136, w: 20, h: 56, rx: 9 }, { x: 48, y: 136, w: 20, h: 56, rx: 9 },     // forearms
+    { x: 146, y: 74, w: 24, h: 58, rx: 11 }, { x: 50, y: 74, w: 24, h: 58, rx: 11 },     // upper arms
+    { x: 78, y: 72, w: 64, h: 58, rx: 12 }, { x: 82, y: 132, w: 56, h: 44, rx: 8 },      // torso upper, lower
+    { x: 90, y: 10, w: 40, h: 46, rx: 20 }, { x: 101, y: 58, w: 18, h: 12, rx: 4 },      // head, neck
+    { x: 86, y: 178, w: 48, h: 24, rx: 8 },                                              // groin
+    { x: 112, y: 206, w: 28, h: 90, rx: 12 }, { x: 80, y: 206, w: 28, h: 90, rx: 12 },   // upper legs
+    { x: 114, y: 300, w: 24, h: 84, rx: 10 }, { x: 82, y: 300, w: 24, h: 84, rx: 10 },   // lower legs
+    { x: 112, y: 388, w: 34, h: 24, rx: 10 }, { x: 74, y: 388, w: 34, h: 24, rx: 10 },   // feet
+  ];
+  const CATS = ['green', 'yellow', 'red', 'dead'];
+
+  function figure(interactive) {
+    const regs = [], marks = [];
+    const svg = sv('svg', { class: 'fig', viewBox: '0 0 220 424', role: interactive ? 'group' : 'img', 'aria-label': t('body.hint') });
+    REGIONS.forEach((r, i) => {
+      const el = sv('rect', { class: 'reg', x: r.x, y: r.y, width: r.w, height: r.h, rx: r.rx, 'data-part': i });
+      el.style.fill = 'var(--rule-2)';
+      if (interactive) {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', partName(i));
+        el.addEventListener('click', () => pickPart(i));
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickPart(i); } });
+        el.append(sv('title', null, partName(i)));
+      }
+      regs.push(el);
+      svg.append(el);
+    });
+    REGIONS.forEach(() => { const g = sv('g', { class: 'mark' }); marks.push(g); svg.append(g); });
+    return { svg, regs, marks };
+  }
+
+  function buildTag() {
+    const el = $('#tag');
+    el.replaceChildren();
+    UI.tag = null;
+    if (!S.db) {
+      el.setAttribute('data-state', 'blank');
+      const f = figure(false);
+      el.append(
+        h('div', { class: 'tag-hole' }),
+        h('div', { class: 'blank' },
+          h('div', { class: 'state', text: t('tag.blankState') }),
+          f.svg,
+          h('p', { text: t('tag.blankText') }),
+          h('button', { class: 'btn solid', type: 'button', text: t('tag.pick'), onclick: () => $('#file').click() })),
+      );
+      return;
+    }
+    const p = cur();
+    const f = figure(!!p.lay);
+    const band = h('div', { class: 'tag-band' }, h('div', { class: 'state' }));
+    const name = h('div', { class: 'tag-name' });
+    const sub = h('div', { class: 'tag-sub' }, h('div'), h('div'));
+    const vit = {};
+    const dl = h('dl', { class: 'vitals' });
+    for (const [k, lab] of [['health', 'v.health'], ['weak', 'v.weak'], ['infection', 'v.infection'], ['bleeding', 'v.bleeding'], ['pain', 'v.pain']]) {
+      vit[k] = h('dd');
+      dl.append(h('dt', { text: t(lab) }), vit[k]);
+    }
+    const cats = h('ul', { class: 'cats' }, CATS.map((c) => h('li', { 'data-c': c }, h('i'), t('st.' + c))));
+    el.append(h('div', { class: 'tag-hole' }), band, h('div', { class: 'tag-body' }, name, sub, f.svg, p.lay ? dl : null), cats);
+    UI.tag = { band: band.firstChild, name, sub, f, vit, cats, dl };
+  }
+
+  function updateTag() {
+    const el = $('#tag');
+    const p = cur();
+    if (!S.db || !UI.tag) return;
+    const T = UI.tag;
+    T.name.textContent = playerName(p);
+    T.sub.children[0].textContent = t('tag.sub1', { table: p.row.table, id: p.row.rowid });
+    T.sub.children[1].textContent = t('tag.sub2', { ver: p.row.v.worldversion ?? '?' });
+    if (!p.lay) {
+      el.setAttribute('data-state', 'blank');
+      T.band.textContent = t('file.unsupported');
+      [...T.cats.children].forEach((li) => li.classList.remove('on'));
+      T.f.regs.forEach((r) => { r.style.fill = 'var(--rule-2)'; });
+      return;
+    }
+    const state = PZ.triage(p.work, p.lay, p.dead);
+    el.setAttribute('data-state', state);
+    T.band.textContent = t('st.' + state);
+    [...T.cats.children].forEach((li) => li.classList.toggle('on', li.dataset.c === state));
+    const sm = PZ.summary(p.work, p.lay);
+    T.vit.health.textContent = Math.round(sm.avgHealth) + '%';
+    T.vit.weak.textContent = Math.round(sm.minHealth) + '%';
+    T.vit.infection.textContent = sm.infected ? t('v.yes') : t('v.none');
+    T.vit.infection.classList.toggle('bad', sm.infected);
+    T.vit.bleeding.textContent = sm.bleeding ? t('v.parts', { n: sm.bleeding }) : t('v.none');
+    T.vit.bleeding.classList.toggle('bad', sm.bleeding > 0);
+    T.vit.pain.textContent = Math.round(sm.pain) + '%';
+    p.lay.parts.forEach((part, i) => {
+      const f = part.f;
+      const reg = T.f.regs[i];
+      reg.style.fill = p.dead ? 'var(--rule)' : healthColor(PZ.get(p.work, f.health));
+      reg.classList.toggle('sel', S.part === i);
+      const R = REGIONS[i];
+      const g = T.f.marks[i];
+      g.replaceChildren();
+      const icons = [];
+      if (PZ.get(p.work, f.bleeding)) icons.push('drop');
+      if (PZ.get(p.work, f.bitten)) icons.push('bite');
+      if (['cut', 'scratched', 'deepWounded', 'haveGlass', 'haveBullet'].some((k) => PZ.get(p.work, f[k])) || PZ.get(p.work, f.fractureTime) > 0 || PZ.get(p.work, f.burnTime) > 0) icons.push('wound');
+      const cx = R.x + R.w / 2 - ((icons.length - 1) * 8);
+      icons.forEach((ic, k) => {
+        const x = cx + k * 16, y = R.y + R.h / 2;
+        if (ic === 'drop') g.append(sv('path', { d: `M${x} ${y - 8} C ${x + 7} ${y}, ${x + 7} ${y + 7}, ${x} ${y + 7} C ${x - 7} ${y + 7}, ${x - 7} ${y}, ${x} ${y - 8} Z`, fill: '#c4302b', stroke: '#fff', 'stroke-width': 1.6 }));
+        if (ic === 'bite') g.append(sv('circle', { cx: x, cy: y, r: 7, fill: '#fff', stroke: '#111', 'stroke-width': 2 }), sv('path', { d: `M${x - 3} ${y - 3} L${x + 3} ${y + 3} M${x + 3} ${y - 3} L${x - 3} ${y + 3}`, stroke: '#111', 'stroke-width': 2, fill: 'none' }));
+        if (ic === 'wound') g.append(sv('path', { d: `M${x} ${y - 6} L${x + 6} ${y + 5} L${x - 6} ${y + 5} Z`, fill: '#fff', stroke: '#111', 'stroke-width': 1.6 }));
+      });
+    });
+  }
+
+  /* ---------- work area ---------- */
+  const note = (kind, text, extra) => h('div', { class: 'note ' + kind, role: kind === 'bad' ? 'alert' : null }, h('span', { text }), extra);
+
+  function introCards() {
+    return [
+      h('section', { class: 'card' },
+        h('h2', { text: t('intro.title') }),
+        h('ol', { class: 'steps' }, ['s1', 's2', 's3', 's4'].map((k) => h('li', null, h('span', { html: t('intro.' + k) }))))),
+      h('section', { class: 'card' },
+        h('h2', { text: t('about.title') }),
+        h('p', { text: t('about.p1') }), h('p', { text: t('about.p2') }), h('p', { text: t('about.p3') })),
+    ];
+  }
+
+  function errorCard(err) {
+    const code = err && err.code ? err.code : 'generic';
+    const key = 'err.' + code;
+    const known = I18N.ru[key] !== undefined;
+    const params = err && err.params ? err.params : {};
+    const msg = known ? t(key, params) : t('err.generic', { msg: (err && err.message) || String(err) });
+    const detail = [code, JSON.stringify(params), err && err.stack ? String(err.stack).split('\n').slice(0, 4).join('\n') : ''].filter(Boolean).join('\n');
+    return h('section', { class: 'card' },
+      h('h2', { text: t('err.title') }),
+      note('bad', msg),
+      h('details', null, h('summary', { text: t('err.details') }), h('pre', { text: detail })));
+  }
+
+  function fileCard() {
+    let pick = null;
+    if (S.players.length > 1) {
+      const sel = h('select', { id: 'who' }, S.players.map((q, i) => {
+        const kind = /^network/i.test(q.row.table) ? t('file.network') : t('file.local');
+        const extra = q.deadOrig ? `, ${t('file.dead')}` : '';
+        return h('option', { value: i, text: `${playerName(q)} (${kind}${extra})` });
+      }));
+      sel.value = String(S.sel);
+      sel.addEventListener('change', () => { S.sel = +sel.value; S.part = -1; renderAll(); });
+      pick = h('div', { class: 'pick' }, h('label', { for: 'who', text: t('file.pick') }), sel);
+    }
+    return h('section', { class: 'card' },
+      h('div', { class: 'filebar' },
+        h('div', { class: 'meta' },
+          h('span', { class: 'fname', text: S.name }),
+          h('span', { class: 'muted small', text: t('file.size', { kb: Math.max(1, Math.round(S.bytes.length / 1024)) }) }),
+          h('span', { class: 'muted small', text: t('file.enc', { enc: S.db.encName }) })),
+        pick,
+        h('div', { class: 'btns' },
+          h('button', { class: 'btn small', type: 'button', text: t('dl.backup'), onclick: downloadBackup }),
+          h('button', { class: 'btn small', type: 'button', text: t('file.another'), onclick: () => $('#file').click() }))),
+      S.db.wal ? note('warn', t('file.wal')) : null,
+      S.db.truncated ? note('warn', t('file.trunc')) : null);
+  }
+
+  function touch() {
+    S.result = null;
+    refresh();
+  }
+
+  const ACTIONS = {
+    revive(p) { p.dead = 0; PZ.healAll(p.work, p.lay); },
+    heal(p) { PZ.healAll(p.work, p.lay); },
+    cure(p) { PZ.cureInfection(p.work, p.lay); },
+    bleed(p) { PZ.stopBleeding(p.work, p.lay); },
+    needs(p) { PZ.resetNeeds(p.work, p.lay); },
+    relax(p) { PZ.relaxMuscles(p.work, p.lay); },
+    reset(p) { p.work = p.orig.slice(); p.dead = p.deadOrig; },
+  };
+  function runAction(name) {
+    const p = cur();
+    if (!p || !p.lay) return;
+    ACTIONS[name](p);
+    touch();
+    announce(name === 'reset' ? t('msg.reset') : t('msg.applied', { what: t('act.' + name) }));
+  }
+
+  function actionsCard() {
+    const p = cur();
+    const primary = h('button', { class: 'btn primary', type: 'button', onclick: () => runAction(p.dead ? 'revive' : 'heal') });
+    const reset = h('button', { class: 'btn', type: 'button', text: t('act.reset'), onclick: () => runAction('reset') });
+    const hint = h('p', { class: 'muted small' });
+    UI.binds.push(() => {
+      primary.textContent = p.dead ? t('act.revive') : t('act.heal');
+      hint.textContent = p.dead ? t('act.hint') : t('act.hintHeal');
+      reset.disabled = changesOf(p).length === 0;
+    });
+    return h('section', { class: 'card' },
+      h('h2', { text: t('act.title') }),
+      h('div', { class: 'actions' }, primary,
+        h('button', { class: 'btn', type: 'button', text: t('act.cure'), onclick: () => runAction('cure') }),
+        h('button', { class: 'btn', type: 'button', text: t('act.bleed'), onclick: () => runAction('bleed') }),
+        h('button', { class: 'btn', type: 'button', text: t('act.needs'), onclick: () => runAction('needs') }),
+        h('button', { class: 'btn', type: 'button', text: t('act.relax'), onclick: () => runAction('relax') }),
+        reset),
+      hint);
+  }
+
+  /* ---- shared control builders ---- */
+  function numberPair({ min, max, step, label, get, set, numStep }) {
+    const range = h('input', { type: 'range', min, max, step, 'aria-label': label });
+    const num = h('input', { type: 'number', min, max, step: numStep || step, 'aria-label': label, inputmode: 'decimal' });
+    const onVal = (src) => {
+      const v = parseFloat(src.value);
+      if (!Number.isFinite(v)) return;
+      set(v);
+      touch();
+    };
+    range.addEventListener('input', () => onVal(range));
+    num.addEventListener('input', () => onVal(num));
+    num.addEventListener('change', () => { num.value = String(r1(get())); });
+    UI.binds.push(() => {
+      const v = get();
+      if (document.activeElement !== range) range.value = String(v);
+      if (document.activeElement !== num) num.value = String(r1(v));
+    });
+    return { range, num };
+  }
+
+  /* ---- body tab ---- */
+  const CLEARABLE = ['cut', 'bitten', 'scratched', 'bleeding', 'deepWounded', 'infected', 'fakeInfected', 'haveGlass', 'haveBullet'];
+  function activeFlags(p, i) {
+    const f = p.lay.parts[i].f, out = [];
+    for (const k of CLEARABLE) if (PZ.get(p.work, f[k])) out.push({ k, clear: true });
+    if (PZ.get(p.work, f.fractureTime) > 0) out.push({ k: 'fracture', clear: true });
+    if (PZ.get(p.work, f.burnTime) > 0) out.push({ k: 'burn', clear: true });
+    if (f.woundInfectionLevel && PZ.get(p.work, f.woundInfectionLevel) > 0.001) out.push({ k: 'woundInfection', clear: true });
+    for (const k of ['bandaged', 'stitched', 'splint']) if (PZ.get(p.work, f[k])) out.push({ k, clear: false });
+    return out;
+  }
+  const xIcon = () => sv('svg', { width: 12, height: 12, viewBox: '0 0 12 12', 'aria-hidden': 'true' }, sv('path', { d: 'M2 2 L10 10 M10 2 L2 10', stroke: 'currentColor', 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }));
+
+  function partRow(p, i) {
+    const f = p.lay.parts[i].f;
+    const name = partName(i);
+    const swatch = h('i');
+    const nameBtn = h('button', { class: 'pname', type: 'button', onclick: () => pickPart(i, true) }, swatch, name);
+    const { range, num } = numberPair({
+      min: 0, max: 100, step: 1, numStep: 1, label: t('body.healthAria', { part: name }),
+      get: () => PZ.get(p.work, f.health),
+      set: (v) => PZ.setPartHealth(p.work, p.lay, i, v),
+    });
+    const chips = h('div', { class: 'chips' });
+    const heal = h('button', { class: 'btn small', type: 'button', 'aria-label': t('body.healAria', { part: name }), text: t('body.heal'), onclick: () => { PZ.healPart(p.work, p.lay, i); touch(); } });
+    const row = h('div', { class: 'part', 'data-part': i }, nameBtn, h('div', { class: 'hc' }, range, num), heal, chips);
+    UI.binds.push(() => {
+      swatch.style.background = healthColor(PZ.get(p.work, f.health));
+      row.classList.toggle('sel', S.part === i);
+      chips.replaceChildren(...activeFlags(p, i).map(({ k, clear }) => (clear
+        ? h('button', { class: 'chip', type: 'button', title: t('body.clear', { flag: t('fl.' + k) }), 'aria-label': t('body.clear', { flag: t('fl.' + k) }), onclick: () => { PZ.clearWound(p.work, p.lay, i, k); touch(); } }, t('fl.' + k), xIcon())
+        : h('span', { class: 'chip pass', text: t('fl.' + k) }))));
+    });
+    return row;
+  }
+  function bodyPanel(p) {
+    return h('div', { class: 'panel' }, h('p', { class: 'muted small', text: t('body.hint') }), p.lay.parts.map((_, i) => partRow(p, i)));
+  }
+
+  /* ---- stats tab ---- */
+  const GROUPS = [
+    ['sg.needs', ['Hunger', 'Thirst', 'Fatigue', 'Endurance']],
+    ['sg.mind', ['Stress', 'Panic', 'Boredom', 'Unhappiness', 'Morale', 'Sanity']],
+    ['sg.body', ['Pain', 'Sickness', 'FoodSickness', 'Poison', 'Intoxication', 'NicotineWithdrawal']],
+    ['sg.virus', ['ZombieInfection', 'ZombieFever']],
+    ['sg.view', ['Anger', 'Discomfort', 'Fitness', 'Idleness', 'Temperature', 'Wetness']],
+  ];
+  function statRow(p, d) {
+    const F = p.lay.stats[d.k];
+    const hintKey = 's.' + d.k + '.h';
+    const lbl = h('div', { class: 'lbl' }, h('span', { text: t('s.' + d.k) }), I18N[LANG][hintKey] ? h('small', { text: t(hintKey) }) : null);
+    let ctl;
+    if (d.edit) {
+      const { range, num } = numberPair({
+        min: d.min * d.scale, max: d.max * d.scale, step: 1, numStep: 0.1, label: t('s.' + d.k),
+        get: () => PZ.get(p.work, F) * d.scale,
+        set: (v) => PZ.setStat(p.work, p.lay, d.k, v / d.scale),
+      });
+      ctl = h('div', { class: 'hc' }, range, num);
+    } else {
+      const out = h('span', { class: 'ro' });
+      UI.binds.push(() => { out.textContent = String(r1(PZ.get(p.work, F) * d.scale)) + (d.scale === 100 ? '%' : ''); });
+      ctl = h('div', { class: 'hc' }, out);
+    }
+    return h('div', { class: 'stat' }, lbl, ctl);
+  }
+  function statsPanel(p) {
+    return h('div', { class: 'panel' },
+      h('p', { class: 'muted small', text: t('sg.note') }),
+      GROUPS.map(([title, keys]) => h('div', { class: 'sgroup' }, h('h3', { text: t(title) }), keys.map((k) => statRow(p, PZ.STATS.find((s) => s.k === k))))));
+  }
+
+  /* ---- skills tab ---- */
+  function skillsPanel(p) {
+    const sk = p.lay.skills;
+    const out = [];
+    if (!sk) out.push(h('p', { class: 'empty', text: t('sk.none') }));
+    else {
+      const names = [];
+      sk.xp.forEach((x) => { if (!names.includes(x.name)) names.push(x.name); });
+      sk.perks.forEach((x) => { if (!names.includes(x.name)) names.push(x.name); });
+      names.sort((a, b) => perkName(a).localeCompare(perkName(b), LANG));
+      const rows = names.map((n) => {
+        const li = sk.perks.findIndex((x) => x.name === n);
+        const xi = sk.xp.findIndex((x) => x.name === n);
+        let lvCell, xpCell;
+        if (li >= 0) {
+          const sel = h('select', { 'aria-label': `${perkName(n)}: ${t('sk.level')}` }, Array.from({ length: 11 }, (_, v) => h('option', { value: v, text: v })));
+          sel.addEventListener('change', () => { PZ.setPerkLevel(p.work, p.lay, li, +sel.value); touch(); });
+          UI.binds.push(() => { sel.value = String(PZ.get(p.work, sk.perks[li].f)); });
+          lvCell = sel;
+        } else lvCell = h('span', { class: 'muted', text: t('sk.noLevel') });
+        if (xi >= 0) {
+          const num = h('input', { type: 'number', min: 0, max: 1000000, step: 1, inputmode: 'decimal', 'aria-label': `${perkName(n)}: ${t('sk.xp')}` });
+          num.addEventListener('input', () => { const v = parseFloat(num.value); if (Number.isFinite(v)) { PZ.setPerkXp(p.work, p.lay, xi, v); touch(); } });
+          num.addEventListener('change', () => { num.value = String(r1(PZ.get(p.work, sk.xp[xi].f))); });
+          UI.binds.push(() => { if (document.activeElement !== num) num.value = String(r1(PZ.get(p.work, sk.xp[xi].f))); });
+          xpCell = num;
+        } else xpCell = h('span', { class: 'muted', text: '—' });
+        return h('tr', null, h('td', { class: 'nm' }, perkName(n), LANG === 'ru' && PERK_RU[n] ? h('small', { text: n }) : null), h('td', null, lvCell), h('td', null, xpCell));
+      });
+      out.push(h('div', { style: 'overflow-x:auto' }, h('table', { class: 'skills' },
+        h('thead', null, h('tr', null, h('th', { scope: 'col', text: t('sk.name') }), h('th', { scope: 'col', text: t('sk.level') }), h('th', { scope: 'col', text: t('sk.xp') }))),
+        h('tbody', null, rows))));
+      out.push(h('p', { class: 'muted small', text: t('sk.note') }));
+    }
+    const tr = p.lay.traits;
+    out.push(h('div', { class: 'sgroup' },
+      h('h3', { text: t('tr.title') }),
+      tr && tr.list.length
+        ? h('ul', { class: 'traits' }, tr.list.map((x) => h('li', { text: x.v.replace(/^[a-z]+:/i, '') })))
+        : h('p', { class: 'empty', text: t('tr.none') }),
+      h('p', { class: 'muted small', text: t('tr.note') })));
+    return h('div', { class: 'panel' }, out);
+  }
+
+  /* ---- changes tab ---- */
+  function changesPanel() {
+    const box = h('div', { class: 'panel' });
+    UI.chg = box;
+    return box;
+  }
+  function renderChanges() {
+    if (!UI.chg) return;
+    const all = allChanges().filter((c) => c.list.length);
+    if (!all.length) { UI.chg.replaceChildren(h('p', { class: 'empty', text: t('ch.none') })); return; }
+    const titles = { state: LANG === 'ru' ? 'Состояние' : 'State', parts: t('tab.body'), stats: t('tab.stats'), skills: t('sk.title') };
+    const kids = [];
+    for (const { p, list } of all) {
+      if (S.players.length > 1) kids.push(h('h3', { text: t('ch.who', { name: playerName(p) }) }));
+      for (const g of ['state', 'parts', 'stats', 'skills']) {
+        const items = list.filter((c) => c.group === g);
+        if (!items.length) continue;
+        kids.push(h('h3', { text: `${titles[g]} (${items.length})` }));
+        kids.push(h('ul', { class: 'chg' }, items.map((c) => h('li', null, h('span', { text: c.label }), h('span', { class: 'vals' }, h('s', { text: c.was }), ' → ', c.now)))));
+      }
+    }
+    UI.chg.replaceChildren(...kids);
+  }
+
+  /* ---- tabs ---- */
+  const TABS = ['body', 'stats', 'skills', 'changes'];
+  function setTab(name, focus) {
+    S.tab = name;
+    TABS.forEach((k) => {
+      const on = k === name;
+      UI.tabBtns[k].setAttribute('aria-selected', String(on));
+      UI.tabBtns[k].tabIndex = on ? 0 : -1;
+      UI.panels[k].hidden = !on;
+    });
+    if (focus) UI.tabBtns[name].focus();
+  }
+  function tabsCard(p) {
+    const list = h('div', { class: 'tablist', role: 'tablist' });
+    const countEl = h('span', { class: 'count' });
+    TABS.forEach((k) => {
+      const b = h('button', { type: 'button', role: 'tab', id: 'tab-' + k, 'aria-controls': 'panel-' + k, 'aria-selected': 'false', onclick: () => setTab(k) }, t('tab.' + k));
+      b.addEventListener('keydown', (e) => {
+        const i = TABS.indexOf(k);
+        if (e.key === 'ArrowRight') { e.preventDefault(); setTab(TABS[(i + 1) % TABS.length], true); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); setTab(TABS[(i + TABS.length - 1) % TABS.length], true); }
+      });
+      UI.tabBtns[k] = b;
+      list.append(b);
+    });
+    UI.tabBtns.changes.append(countEl);
+    UI.countEl = countEl;
+    UI.panels.body = h('div', { role: 'tabpanel', id: 'panel-body', 'aria-labelledby': 'tab-body' }, bodyPanel(p));
+    UI.panels.stats = h('div', { role: 'tabpanel', id: 'panel-stats', 'aria-labelledby': 'tab-stats' }, statsPanel(p));
+    UI.panels.skills = h('div', { role: 'tabpanel', id: 'panel-skills', 'aria-labelledby': 'tab-skills' }, skillsPanel(p));
+    UI.panels.changes = h('div', { role: 'tabpanel', id: 'panel-changes', 'aria-labelledby': 'tab-changes' }, changesPanel());
+    return h('section', { class: 'card' }, list, TABS.map((k) => UI.panels[k]));
+  }
+
+  function pickPart(i, fromList) {
+    S.part = i;
+    if (S.tab !== 'body') setTab('body');
+    refresh();
+    const row = $(`#panel-body .part[data-part="${i}"]`);
+    if (row && !fromList) row.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  /* ---------- download ---------- */
+  const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  function stamp() {
+    const d = new Date(), z = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+  }
+  function saveBytes(bytes, name) {
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+    const a = h('a', { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+  }
+  function assemble() {
+    const dirty = S.players.filter((p) => p.lay && changesOf(p).length);
+    const changes = [];
+    for (const p of dirty) {
+      PZ.verify(p.orig, p.work, p.lay);
+      changes.push({ row: p.row, blob: p.work, isDead: p.dead !== p.deadOrig ? p.dead : undefined });
+    }
+    const out = S.db.patch(changes);
+    if (out.length !== S.bytes.length) throw new PZError('verifyLength');
+    const db2 = new Sqlite.Db(out);
+    const rows2 = db2.players();
+    for (const p of S.players) {
+      const r2 = rows2.find((r) => r.key === p.key);
+      const isDirty = dirty.includes(p);
+      const wantBlob = isDirty ? p.work : p.orig;
+      const wantDead = isDirty ? p.dead : p.deadOrig;
+      if (!r2 || !same(r2.blob, wantBlob) || (r2.v.isdead ? 1 : 0) !== wantDead) throw new PZError('verifyReread');
+    }
+    let nFile = 0;
+    for (let i = 0; i < out.length; i++) if (out[i] !== S.bytes[i]) nFile++;
+    return { out, nFile, size: out.length };
+  }
+  function download() {
+    if (!totalChanges()) return;
+    try {
+      const r = assemble();
+      saveBytes(r.out, S.name || 'players.db');
+      S.error = null;
+      S.result = r;
+      renderResult();
+      announce(t('msg.done'));
+      if (UI.resultBox && UI.resultBox.scrollIntoView) UI.resultBox.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    } catch (e) {
+      S.result = null;
+      showError(e);
+    }
+  }
+  function downloadBackup() {
+    const m = /^(.*?)(\.[^.]*)?$/.exec(S.name || 'players.db');
+    saveBytes(S.bytes, `${m[1]}-backup-${stamp()}${m[2] || '.db'}`);
+  }
+  function dlBar() {
+    const count = h('span', { class: 'count' });
+    const btn = h('button', { class: 'btn primary', type: 'button', text: t('dl.button'), onclick: download });
+    UI.dl = { count, btn };
+    UI.resultBox = h('div');
+    return [h('div', { class: 'dlbar' }, count, btn), UI.resultBox];
+  }
+  function updateDl() {
+    if (!UI.dl) return;
+    const n = totalChanges();
+    UI.dl.count.textContent = n ? t('dl.count', { n }) : t('dl.nothing');
+    UI.dl.btn.disabled = n === 0;
+    if (UI.countEl) { UI.countEl.textContent = String(n); UI.countEl.hidden = n === 0; }
+  }
+  function renderResult() {
+    if (!UI.resultBox) return;
+    if (!S.result) { UI.resultBox.replaceChildren(); return; }
+    const r = S.result;
+    const ok = () => sv('svg', { width: 18, height: 18, viewBox: '0 0 18 18', 'aria-hidden': 'true' }, sv('path', { d: 'M3 9.5 L7.5 14 L15 4.5', stroke: 'currentColor', 'stroke-width': 2.4, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    UI.resultBox.replaceChildren(h('section', { class: 'card', style: 'margin-top:16px' },
+      h('h2', { text: t('dl.doneTitle') }),
+      h('ul', { class: 'checks' },
+        [t('dl.c1', { n: r.size }), t('dl.c2'), t('dl.c3'), t('dl.c4', { n: r.nFile })].map((s) => h('li', null, ok(), h('span', { text: s })))),
+      h('h3', { text: t('dl.nextTitle') }),
+      h('ol', { class: 'steps' }, ['n1', 'n2', 'n3', 'n4'].map((k) => h('li', null, h('span', { html: t('dl.' + k) }))))));
+  }
+
+  /* ---------- rendering ---------- */
+  function showError(e) {
+    S.error = e;
+    buildWork();
+    refresh();
+    const box = $('#work');
+    if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start' });
+  }
+
+  function buildWork() {
+    const root = $('#work');
+    root.replaceChildren();
+    UI.binds = [];
+    UI.dl = null; UI.chg = null; UI.resultBox = null; UI.countEl = null;
+    if (S.error) root.append(errorCard(S.error));
+    if (!S.db) { root.append(...introCards()); return; }
+    const p = prep(cur());
+    root.append(fileCard());
+    if (p.err) { root.append(errorCard(p.err)); return; }
+    root.append(actionsCard(), tabsCard(p), ...dlBar());
+    setTab(S.tab);
+  }
+
+  function refresh() {
+    updateTag();
+    for (const fn of UI.binds) fn();
+    renderChanges();
+    updateDl();
+    renderResult();
+  }
+
+  function renderAll() {
+    document.documentElement.lang = LANG;
+    document.title = t('app.title');
+    $('#brandTitle').textContent = t('app.title');
+    $('#langRU').setAttribute('aria-pressed', String(LANG === 'ru'));
+    $('#langEN').setAttribute('aria-pressed', String(LANG === 'en'));
+    $('#themeBtn').setAttribute('aria-label', t('app.theme'));
+    $('#themeBtn').title = t('app.theme');
+    $('.skip').textContent = t('app.skip');
+    $('#foot1').textContent = t('foot.1');
+    $('#foot2').textContent = t('foot.2');
+    $('#foot3').textContent = t('foot.3');
+    if (S.db) prep(cur());
+    buildTag();
+    buildWork();
+    refresh();
+  }
+
+  function setLang(l) {
+    LANG = l;
+    try { localStorage.setItem('pze.lang', l); } catch (e) { /* ignore */ }
+    renderAll();
+  }
+
+  /* ---------- opening a file ---------- */
+  async function openFile(file) {
+    try {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const db = new Sqlite.Db(buf);
+      const rows = db.players();
+      if (!rows.length) throw new PZError('noPlayers');
+      S.name = file.name || 'players.db';
+      S.bytes = buf;
+      S.db = db;
+      S.players = rows.map(mkPlayer);
+      S.sel = 0;
+      S.part = -1;
+      S.tab = 'body';
+      S.error = null;
+      S.result = null;
+      renderAll();
+      announce(t('msg.loaded', { n: rows.length }));
+    } catch (e) {
+      showError(e);
+    }
+  }
+
+  /* ---------- init ---------- */
+  function init() {
+    const fileInput = $('#file');
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files && fileInput.files[0];
+      if (f) openFile(f);
+      fileInput.value = '';
+    });
+    let depth = 0;
+    const tagEl = $('#tag');
+    window.addEventListener('dragenter', (e) => { e.preventDefault(); depth++; tagEl.classList.add('drag'); });
+    window.addEventListener('dragover', (e) => { e.preventDefault(); });
+    window.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) tagEl.classList.remove('drag'); });
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      depth = 0;
+      tagEl.classList.remove('drag');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) openFile(f);
+    });
+    $('#langRU').addEventListener('click', () => setLang('ru'));
+    $('#langEN').addEventListener('click', () => setLang('en'));
+    $('#themeBtn').addEventListener('click', toggleTheme);
+    renderAll();
+  }
+
+  window.PZE = { S, UI, openFile, setLang, runAction, download, assemble, refresh, renderAll, t, cur, changesOf, setTab, pickPart, PZ, Sqlite };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
